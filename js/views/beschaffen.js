@@ -4,6 +4,7 @@ import { ladeAlles } from '../db.js';
 import { h } from '../dom.js';
 import { formatMenge, heuteIso, istZaehlbar } from '../format.js';
 import { luecken, sollmenge } from '../rechnen.js';
+import { NOTFALLLISTE_ID } from '../startdaten.js';
 import { PRIORITAET, abgelaufenText, beiKlick } from './bausteine.js';
 import { erfassePosten } from './posten-dialoge.js';
 
@@ -36,5 +37,5 @@ function zeile({ bedarf: b, fehlt, bestand }, haushalt) {
       abgelaufen && h('small', {}, abgelaufen),
       b.hinweis && h('small', {}, b.hinweis),
       b.notiz && h('small', {}, `Notiz: ${b.notiz}`)),
-    h('button', { type: 'button', class: 'knopf', 'aria-label': `Gekauft: ${b.name}`, onclick: beiKlick(() => erfassePosten({ vorgabe })) }, 'Gekauft'));
+    b.id === NOTFALLLISTE_ID ? h('a', { class: 'knopf', href: '#uebersicht/notfallliste' }, 'Drucken') : h('button', { type: 'button', class: 'knopf', 'aria-label': `Gekauft: ${b.name}`, onclick: beiKlick(() => erfassePosten({ vorgabe })) }, 'Gekauft'));
 }

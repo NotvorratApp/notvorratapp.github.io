@@ -35,6 +35,20 @@ Zuerst ein Gerät fertig einrichten, dann das nächste.
 - Erscheint „Neue Version“, auf **Jetzt neu laden** tippen.
 - Gelöschtes liegt im Papierkorb der App. Ältere Stände: Einstellungen → Google Drive → **Backups ansehen**.
 
+## Notfallliste auf Papier
+
+**Übersicht → Notfallliste drucken**: Bestand nach Lagerort, Sicherheitshinweise, Notrufnummern und leere Zeilen für eigene
+Nummern. Nach dem Drucken fragt die App, ob es geklappt hat, und erinnert nach 6 Monaten an einen neuen Ausdruck. Notizen und
+Bargeld stehen nicht auf dem Blatt. Bewahrt es dort auf, wo es alle auch im Dunkeln finden.
+
+## Blackout-Probe (einmal im Jahr, je Handy)
+
+1. **Ohne Netz:** Flugmodus ein, App ganz schließen, neu öffnen. Sie muss sofort starten und den Bestand zeigen.
+2. Etwas ändern. Nach dem Ausschalten des Flugmodus oben antippen, bis „✓ Aktuell“ erscheint.
+3. **Netz ohne Internet:** Mobile Daten aus, WLAN an, am Router das Internetkabel ziehen. App ganz schließen, neu öffnen. Sie
+   muss genauso schnell starten. Der Abgleich gibt nach spätestens etwa 20 Sekunden auf, die Änderungen bleiben gespeichert.
+4. Kabel wieder einstecken und mobile Daten einschalten.
+
 ## Google-Client-ID anlegen (einmalig, im Familienkonto)
 
 1. [console.cloud.google.com](https://console.cloud.google.com) öffnen, mit dem Familienkonto anmelden, neues Projekt anlegen.

@@ -248,3 +248,33 @@ legend { font-weight: 700; padding: 0; }
 .umbruch-ganz { overflow-wrap: anywhere; }
 body.schlicht { padding: 0; }
 .textlink, .schlicht p a { color: var(--akzent); }
+
+/* ---------- Etappe 4: Notfallliste (immer schwarz auf weiß) ---------- */
+
+.blatt { margin-top: 16px; padding: 20px; background: #fff; color: #000; border: 1px solid var(--rand); font-size: .9rem; line-height: 1.35; }
+.blatt header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 2px solid #000; margin-bottom: 8px; }
+.blatt h2 { font-size: 1.4rem; margin: 0; }
+.blatt h3 { font-size: 1rem; margin: 12px 0 4px; }
+.blatt li + li { margin-top: 2px; }
+.blatt-warnung { border: 2px solid #000; padding: 6px 10px; }
+.blatt-warnung h3 { margin-top: 0; }
+.blatt-nummern { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); column-gap: 24px; }
+.blatt-nummern > div { display: flex; justify-content: space-between; align-items: end; min-height: 30px; border-bottom: 1px solid #000; }
+.blatt table { margin: 8px 0 12px; table-layout: fixed; }
+.blatt th, .blatt td { padding: 3px 4px; border-bottom: 1px solid #999; text-align: left; vertical-align: top; font-weight: 400; overflow-wrap: anywhere; }
+.blatt thead th { border-bottom: 1.5px solid #000; font-weight: 700; }
+.blatt th:first-child { width: 40%; }
+.blatt td strong { font-weight: 700; }
+.blatt-klein { font-size: .8rem; }
+
+@page { size: A4; margin: 12mm; }
+@media print {
+  :root, :root[data-theme="dunkel"] { color-scheme: light; }
+  body { padding: 0; background: #fff; }
+  .kopf, .nav, .toast, .neue-version, .nicht-drucken, dialog { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .blatt { margin: 0; padding: 0; border: 0; font-size: 10pt; }
+  .blatt-nummern { grid-template-columns: 1fr 1fr; }
+  .blatt tr, .blatt li, .blatt-warnung, .blatt-nummern { break-inside: avoid; }
+  .blatt h3, .blatt thead { break-after: avoid; }
+}

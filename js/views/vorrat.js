@@ -41,6 +41,7 @@ export async function zeigeVorrat() {
     suchfeld('Vorrat durchsuchen', zustand.suche, (w) => { zustand.suche = w; zeichne(); }),
     chips({ label: 'Sortieren nach', optionen: [['ablauf', 'Ablauf'], ['bereich', 'Bereich'], ['ort', 'Lagerort']], wert: zustand.nach, beiWahl: (w) => { zustand.nach = w; zeichne(); } }),
     liste,
+    h('a', { class: 'knopf', href: '#uebersicht/notfallliste' }, 'Notfallliste drucken'),
   ];
 }
 

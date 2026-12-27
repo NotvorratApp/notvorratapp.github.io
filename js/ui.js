@@ -59,6 +59,12 @@ window.addEventListener('popstate', () => {
   offeneDialoge.at(-1)?.close();
 });
 
+/** Aus einem Dialog heraus die Ansicht wechseln: erst wenn sein Verlaufseintrag aufgeräumt ist */
+export async function geheZu(ansicht) {
+  while (offeneDialoge.length || eintragDa || raeumtAuf) await new Promise((r) => { setTimeout(r, 30); });
+  location.hash = ansicht;
+}
+
 /** Wartet, bis kein Dialog mehr offen ist: Der Abgleich tauscht nie Daten unter einem Formular aus */
 export async function wennRuhig() {
   while (offeneDialoge.length) await new Promise((r) => { setTimeout(r, 300); });
@@ -100,10 +106,10 @@ export function dialog({ titel, inhalt, onSpeichern, speichernText = 'Speichern'
 }
 
 /** Ja/Nein-Rückfrage. Liefert true, wenn bestätigt. */
-export function frage({ titel, text, jaText, gefahr = false }) {
+export function frage({ titel, text, jaText, neinText = 'Abbrechen', gefahr = false }) {
   return new Promise((resolve) => {
     let ja = false;
-    dialog({ titel, inhalt: h('p', {}, text), speichernText: jaText, gefahr, onSpeichern: () => { ja = true; } })
+    dialog({ titel, inhalt: h('p', {}, text), speichernText: jaText, abbrechenText: neinText, gefahr, onSpeichern: () => { ja = true; } })
       .addEventListener('close', () => resolve(ja));
   });
 }

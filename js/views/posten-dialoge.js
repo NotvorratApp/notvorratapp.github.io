@@ -4,8 +4,8 @@ import { fuehreAus, ladeAlles } from '../db.js';
 import { h } from '../dom.js';
 import { formatDatum, formatMenge, formatZahl, heuteIso, istZaehlbar, parseDatum, parseZahl } from '../format.js';
 import { geltendesDatum, istAbgelaufen, istAktiv, nachEntnahme, nachFefo, plusMonate, postenMeldungen, zaehltMit } from '../rechnen.js';
-import { BEREICHE, MERKPOSTEN_IDS } from '../startdaten.js';
-import { auswahl, datenGeaendert, dialog, eingabe, textfeld } from '../ui.js';
+import { BEREICHE, MERKPOSTEN_IDS, NOTFALLLISTE_ID } from '../startdaten.js';
+import { auswahl, datenGeaendert, dialog, eingabe, geheZu, textfeld } from '../ui.js';
 import { datumsName, etikett, mengenText, ortsName, sortierteOrte, speichereMitRueckgaengig } from './bausteine.js';
 
 const datumFuerFeld = (iso) => (iso ? formatDatum(iso) : '');
@@ -201,7 +201,8 @@ export async function zeigePosten(id) {
       zuerst && zuerst.id !== p.id && geltendesDatum(zuerst) && geltendesDatum(zuerst) !== geltendesDatum(p)
         && h('p', { class: 'hinweis' }, `Zuerst verbrauchen: ${zuerst.bezeichnung}, ${formatDatum(geltendesDatum(zuerst))}`),
       h('div', { class: 'aktionen' },
-        b.art === 'geraet' && aktion('Geprüft heute', () => aendern(`${p.bezeichnung}: heute geprüft.`, { zuletztGeprueftAm: heute }), 'knopf-primaer'),
+        b.id === NOTFALLLISTE_ID && aktion('Neu drucken', () => { geheZu('uebersicht/notfallliste'); }, 'knopf-primaer'),
+        b.art === 'geraet' && b.id !== NOTFALLLISTE_ID && aktion('Geprüft heute', () => aendern(`${p.bezeichnung}: heute geprüft.`, { zuletztGeprueftAm: heute }), 'knopf-primaer'),
         p.datumsart === 'mhd' && istAbgelaufen(p, heute) && aktion('Geprüft, noch gut', () => nochGut(p), 'knopf-primaer'),
         aktion('Entnommen', () => entnehme(p, b)),
         aktion('Ersetzt', () => erfassePosten({ ersetze: p, vorgabe: { ...p, datum: null, gekauftAm: heute, zuletztGeprueftAm: null } })),

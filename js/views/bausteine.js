@@ -10,6 +10,10 @@ export const PRIORITAET = { 1: 'Muss', 2: 'Empfohlen', 3: 'Optional' };
 export const STUFE = { abgelaufen: 'Abgelaufen oder überfällig', bald: 'Bald fällig', demnaechst: 'Demnächst fällig', gut: 'In Ordnung', ohne: 'Ohne Datum' };
 const SYMBOL = { abgelaufen: '✕', bald: '!', demnaechst: '◔', gut: '✓', ohne: '–' };
 
+const tageFormat = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/** 6 → „6,0“ */
+export const formatTage = (tage) => tageFormat.format(tage);
+
 export const mehrzahl = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
 const inTagen = (tage) => (tage === 0 ? 'heute' : tage === 1 ? 'morgen' : `in ${tage} Tagen`);
 

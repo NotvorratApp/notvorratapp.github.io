@@ -10,6 +10,7 @@ import { zeigeEinstellungen } from './views/einstellungen.js';
 import { zeigeBedarfsliste } from './views/bedarfsliste.js';
 import { zeigeBestandsaufnahme } from './views/bestandsaufnahme.js';
 import { zeigeLagerorte } from './views/lagerorte.js';
+import { zeigeNotfallliste } from './views/notfallliste.js';
 import { zeigePapierkorb } from './views/papierkorb.js';
 import { erfassePosten } from './views/posten-dialoge.js';
 import { richteAnzeigeEin } from './views/abgleich-ui.js';
@@ -18,6 +19,7 @@ import { beiKlick } from './views/bausteine.js';
 const ANSICHTEN = {
   uebersicht: { titel: 'Übersicht', zeige: zeigeUebersicht },
   'uebersicht/bestandsaufnahme': { titel: 'Bestandsaufnahme', zeige: zeigeBestandsaufnahme },
+  'uebersicht/notfallliste': { titel: 'Notfallliste', zeige: zeigeNotfallliste },
   vorrat: { titel: 'Vorrat', zeige: zeigeVorrat },
   beschaffen: { titel: 'Beschaffen', zeige: zeigeBeschaffen },
   einstellungen: { titel: 'Einstellungen', zeige: zeigeEinstellungen },

@@ -7,14 +7,12 @@ import { STUFEN, istAktiv, luecken, postenMeldungen, reichweiten } from '../rech
 import { SICHERHEITSHINWEISE } from '../startdaten.js';
 import { datenGeaendert, dialog, textfeld } from '../ui.js';
 import { abgleichZeile } from './abgleich-ui.js';
-import { PRIORITAET, beiKlick, etikett, mehrzahl, ortsName } from './bausteine.js';
+import { PRIORITAET, beiKlick, etikett, formatTage, mehrzahl, ortsName } from './bausteine.js';
 import { zeigePosten } from './posten-dialoge.js';
-
-const tageFormat = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 const kachel = (titel, gruppe, ziel) => h('div', { class: 'kachel' },
   h('span', {}, titel),
-  h('strong', { class: 'kachel-zahl' }, `${tageFormat.format(gruppe.tage)} Tage`),
+  h('strong', { class: 'kachel-zahl' }, `${formatTage(gruppe.tage)} Tage`),
   h('small', {}, gruppe.tage >= ziel ? `✓ Ziel ${ziel} Tage erreicht` : `von ${ziel} Tagen`));
 
 export async function zeigeUebersicht() {
@@ -61,6 +59,10 @@ export async function zeigeUebersicht() {
         h('span', { class: 'zeile-text' }, h('strong', {}, l.bedarf.name), h('small', {}, `${l.bedarf.prioritaet} ${PRIORITAET[l.bedarf.prioritaet]}`)),
         h('span', { class: 'zeile-wert' }, `fehlt ${formatMenge(l.fehlt, l.bedarf.einheit)}`)))),
       alleLuecken.length > 0 && h('a', { class: 'knopf', href: '#beschaffen' }, 'Alle Lücken ansehen')),
+    h('section', { class: 'karte' },
+      h('h2', {}, 'Notfallliste auf Papier'),
+      h('p', {}, 'Euer Bestand, Sicherheitshinweise und Platz für Telefonnummern auf A4.'),
+      h('a', { class: 'knopf', href: '#uebersicht/notfallliste' }, 'Notfallliste drucken')),
     h('section', { class: 'karte karte-warnung' },
       h('h2', {}, '⚠ Sicherheitshinweise'),
       h('ol', {}, SICHERHEITSHINWEISE.map((t) => h('li', {}, t)))),

@@ -17,7 +17,12 @@ const stempel = () => ({ erstelltAm: START_ZEIT, geaendertAm: START_ZEIT, geaend
 export const HAUSHALT_ID = startId(5001);
 
 /** Dauermedikamente und Bargeld: nur „vorhanden“, ohne Menge, Betrag oder eigenen Namen */
-export const MERKPOSTEN_IDS = [startId(1601), startId(1901)];
+export const BARGELD_ID = startId(1901);
+export const MERKPOSTEN_IDS = [startId(1601), BARGELD_ID];
+
+/** Bedarfseintrag „Gedruckte Notfallliste“ und die feste Kennung des Postens nach dem ersten Druck */
+export const NOTFALLLISTE_ID = startId(1908);
+export const NOTFALLLISTE_POSTEN_ID = startId(2908);
 
 export const BEREICHE = [
   'Wasser', 'Lebensmittel', 'Kochen', 'Wärme', 'Strom & Licht',

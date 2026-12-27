@@ -4,7 +4,7 @@
 //
 // Bei JEDER Änderung an einer Programmdatei die Nummer erhöhen, sonst bleibt auf den
 // Geräten die alte Version stehen.
-const CACHE = 'vorrat-v6';
+const CACHE = 'vorrat-v7';
 
 const APP_DATEIEN = [
   './index.html',
@@ -19,6 +19,7 @@ const APP_DATEIEN = [
   './js/format.js',
   './js/geraet.js',
   './js/migrationen.js',
+  './js/notfallliste.js',
   './js/rechnen.js',
   './js/sicherung.js',
   './js/startdaten.js',
@@ -35,6 +36,7 @@ const APP_DATEIEN = [
   './js/views/bestandsaufnahme.js',
   './js/views/einstellungen.js',
   './js/views/lagerorte.js',
+  './js/views/notfallliste.js',
   './js/views/papierkorb.js',
   './js/views/posten-dialoge.js',
   './js/views/uebersicht.js',
