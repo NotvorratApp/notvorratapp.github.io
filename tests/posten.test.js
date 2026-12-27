@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { erzeugeStartdaten } from '../js/startdaten.js';
 import {
-  NACH_ABLAUF, ampel, bestand, fehlmenge, istAbgelaufen, luecken, naechsterOffener, nachEntnahme, nachFefo, plusMonate,
+  NACH_ABLAUF, ampel, bedarfsStand, bestand, fehlmenge, istAbgelaufen, luecken, naechsterOffener, nachEntnahme, nachFefo, plusMonate,
   postenMeldungen, reichweite, reichweiten, tageBis,
 } from '../js/rechnen.js';
 import { heuteIso, parseDatum } from '../js/format.js';
@@ -124,6 +124,14 @@ test('schwächste Lebensmittelgruppe: ohne „nicht nötig“ und eigene Einträ
   const r2 = reichweiten(anders, liste, haushalt, HEUTE);
   assert.equal(r2.wasser, null);
   assert.equal(r2.schwaechste.bedarf.name, 'Gemüse, Hülsenfrüchte, Pilze'); // 20 kg ÷ 1,6 kg = 12,5 Tage
+});
+
+test('Bestandsaufnahme: Stand eines Eintrags', () => {
+  const stand = (entscheidung, liter) => bedarfsStand({ ...wasser, entscheidung }, liter ? [mitMhd('2028-01-01', { inhalt: liter })] : [], haushalt, HEUTE);
+  assert.deepEqual([stand('gewollt', 80), stand('gewollt', 79), stand('gewollt', 0)], ['vorhanden', 'teilweise', 'fehlt']);
+  assert.deepEqual([stand('offen', 0), stand('offen', 80), stand('nichtNoetig', 80)], ['offen', 'offen', 'nichtNoetig']);
+  // Abgelaufenes zählt nicht als vorhanden
+  assert.equal(bedarfsStand({ ...wasser, entscheidung: 'gewollt' }, [mitMhd('2027-01-01', { inhalt: 80 })], haushalt, HEUTE), 'fehlt');
 });
 
 test('Bestandsaufnahme: nächster offener Eintrag, am Ende wieder von vorn', () => {

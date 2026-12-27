@@ -121,6 +121,13 @@ export function bestand(bedarf, posten, heute) {
 export const fehlmenge = (bedarf, posten, haushalt, heute) => (zaehltMit(bedarf)
   ? Math.max(0, runde(sollmenge(bedarf, haushalt) - bestand(bedarf, posten, heute).vorhanden)) : 0);
 
+/** Stand eines Bedarfs in der Bestandsaufnahme. „offen“ heißt: noch nicht geprüft, auch wenn schon etwas erfasst ist. */
+export function bedarfsStand(bedarf, posten, haushalt, heute) {
+  if (bedarf.entscheidung !== 'gewollt') return bedarf.entscheidung;
+  if (fehlmenge(bedarf, posten, haushalt, heute) === 0) return 'vorhanden';
+  return bestand(bedarf, posten, heute).vorhanden > 0 ? 'teilweise' : 'fehlt';
+}
+
 /** Alle Lücken, nach Priorität und Reihenfolge der Liste */
 export const luecken = (bedarf, posten, haushalt, heute) => bedarf
   .map((b) => ({ bedarf: b, fehlt: fehlmenge(b, posten, haushalt, heute), bestand: bestand(b, posten, heute) }))

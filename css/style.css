@@ -282,3 +282,8 @@ body.schlicht { padding: 0; }
 .blaettern { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-bottom: 14px; }
 .blaettern span { min-width: 64px; text-align: center; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .knopf:disabled { opacity: .4; cursor: default; }
+
+/* Bestandsaufnahme: Stand als farbiges Band oben und farbiger Rand */
+.karte-stand { border: 2px solid var(--stufe-text); overflow: hidden; }
+.karte-stand .stand { margin: -16px -16px 12px; padding: 10px 16px; background: var(--stufe-bg); color: var(--stufe-text); font-size: 1.1rem; font-weight: 700; }
+.karte-stand h3 { margin: 14px 0 0; font-size: 1rem; }
