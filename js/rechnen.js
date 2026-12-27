@@ -22,6 +22,9 @@ export const istAktiv = (datensatz) => !datensatz.geloeschtAm;
 /** Zählt mit (alles außer „nicht nötig“) */
 export const zaehltMit = (bedarf) => istAktiv(bedarf) && bedarf.entscheidung !== 'nichtNoetig';
 
+/** Nächster noch nicht geprüfter Bedarf nach der Stelle i, am Ende wieder von vorn (oder undefined) */
+export const naechsterOffener = (liste, i) => [...liste.slice(i + 1), ...liste.slice(0, i + 1)].find((b) => b.entscheidung === 'offen');
+
 /* ---------- Datum (immer "JJJJ-MM-TT") ---------- */
 
 const alsZeit = (iso) => Date.parse(`${iso}T00:00:00Z`);

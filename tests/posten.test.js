@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { erzeugeStartdaten } from '../js/startdaten.js';
 import {
-  NACH_ABLAUF, ampel, bestand, fehlmenge, istAbgelaufen, luecken, nachEntnahme, nachFefo, plusMonate,
+  NACH_ABLAUF, ampel, bestand, fehlmenge, istAbgelaufen, luecken, naechsterOffener, nachEntnahme, nachFefo, plusMonate,
   postenMeldungen, reichweite, reichweiten, tageBis,
 } from '../js/rechnen.js';
 import { heuteIso, parseDatum } from '../js/format.js';
@@ -124,6 +124,12 @@ test('schwächste Lebensmittelgruppe: ohne „nicht nötig“ und eigene Einträ
   const r2 = reichweiten(anders, liste, haushalt, HEUTE);
   assert.equal(r2.wasser, null);
   assert.equal(r2.schwaechste.bedarf.name, 'Gemüse, Hülsenfrüchte, Pilze'); // 20 kg ÷ 1,6 kg = 12,5 Tage
+});
+
+test('Bestandsaufnahme: nächster offener Eintrag, am Ende wieder von vorn', () => {
+  const liste = ['offen', 'gewollt', 'offen', 'nichtNoetig'].map((entscheidung, id) => ({ id, entscheidung }));
+  assert.deepEqual([-1, 0, 2, 3].map((i) => naechsterOffener(liste, i).id), [0, 2, 0, 0]);
+  assert.equal(naechsterOffener([liste[1]], 0), undefined);
 });
 
 test('FEFO: Ablauf vor Kaufdatum, ohne Datum zuletzt', () => {
