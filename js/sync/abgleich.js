@@ -12,7 +12,7 @@ import { anmelden, gleichesKonto, holeToken, vergissToken } from './anmeldung.js
 import { KeineVerbindung, NichtAngemeldet, erzeugeDrive } from './drive.js';
 import { anzahlUnterschiede } from './zusammenfuehren.js';
 
-const VERZOEGERUNG = 4000; // ms nach der letzten Änderung
+const VERZOEGERUNG = 2000; // ms nach der letzten Änderung
 
 export const einrichtung = () => ({ clientId: geraet.lies('client-id') ?? '', konto: geraet.lies('konto') ?? '', name: geraeteName() ?? '' });
 export function speichereEinrichtung({ clientId, konto, name }) {

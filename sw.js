@@ -4,7 +4,7 @@
 //
 // Bei JEDER Änderung an einer Programmdatei die Nummer erhöhen, sonst bleibt auf den
 // Geräten die alte Version stehen.
-const CACHE = 'vorrat-v5';
+const CACHE = 'vorrat-v6';
 
 const APP_DATEIEN = [
   './index.html',

@@ -12,6 +12,8 @@ export function erzeugeFakeDrive() {
     /** Einmaliger Eingriff direkt vor dem Schreiben der Datendatei (für Überschneidungen) */
     vorDemSchreiben: null,
     stoereVersionsverlauf: false,
+    /** Versprechen, auf das jedes Backup wartet */
+    vorBackup: null,
     daten: () => [...dateien.values()].filter((f) => f.appProperties.vorrat === 'daten' && !f.trashed),
     backups: () => [...dateien.values()].filter((f) => f.appProperties.vorrat === 'backup' && !f.trashed),
   };
@@ -41,6 +43,7 @@ export function erzeugeFakeDrive() {
         wolke.vorDemSchreiben = null;
         await eingriff();
       }
+      if (angaben.appProperties?.vorrat === 'backup') await wolke.vorBackup;
       const ziel = f ?? lege(angaben);
       schreibe(ziel, inhalt);
       return antwort(200, kurz(ziel));

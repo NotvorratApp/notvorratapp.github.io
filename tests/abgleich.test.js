@@ -65,6 +65,7 @@ function geraet(wolke, name, antworten = {}) {
   });
   let ablauf = neuerAblauf();
   g.gleicheAb = () => ablauf.gleicheAb();
+  g.backupFertig = () => ablauf.backupFertig();
   g.neuStarten = () => { ablauf = neuerAblauf(); };
   return g;
 }
@@ -299,6 +300,26 @@ test('Datei in Drive gelöscht: der Stand des Geräts bleibt und wird neu angele
   await a.gleicheAb();
   await b.gleicheAb();
   assert.deepEqual(b.namen(), ['Wasser A']);
+});
+
+test('der Abgleich ist fertig, sobald die Daten in Drive sind; das Backup folgt im Hintergrund', async () => {
+  const { wolke, a, b } = await zwei();
+  await a.backupFertig();
+  await b.backupFertig();
+  const vorher = wolke.backups().length;
+  let weiter;
+  wolke.vorBackup = new Promise((r) => { weiter = r; });
+  a.posten('Wasser A');
+  await a.gleicheAb(); // darf nicht auf das angehaltene Backup warten
+  a.posten('Wasser A2');
+  await a.gleicheAb();
+  await b.gleicheAb();
+  assert.deepEqual(b.namen(), ['Wasser A', 'Wasser A2']);
+  assert.equal(wolke.backups().length, vorher);
+  weiter();
+  await a.backupFertig();
+  const neuestes = liesSicherung(wolke.backups().at(-1).fassungen[0].inhalt).daten;
+  assert.ok(neuestes.posten.some((p) => p.bezeichnung === 'Wasser A2'), 'der neueste Stand ist gesichert');
 });
 
 test('kein Netz und abgelaufene Anmeldung werden erkannt', async () => {

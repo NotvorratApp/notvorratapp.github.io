@@ -55,6 +55,22 @@ export function erzeugeAblauf({ db, drive, frage, ruhe = async () => {}, pause =
     for (const alt of backupsZumLoeschen(await drive.backups(), jetzt())) await drive.inPapierkorb(alt.id);
   }
 
+  // Das Backup nach dem Hochladen ist Zugabe und läuft im Hintergrund: Die Daten sind dann schon in Drive.
+  // Folgen mehrere Änderungen schnell aufeinander, wird nur der neueste Stand gesichert.
+  let wartend = null;
+  let backupLaeuft = null;
+  function sichereImHintergrund(daten) {
+    wartend = daten;
+    backupLaeuft ??= (async () => {
+      while (wartend) {
+        const stand = wartend;
+        wartend = null;
+        try { await backup(stand); } catch (err) { console.warn('Backup nicht möglich:', err); }
+      }
+      backupLaeuft = null;
+    })();
+  }
+
   const lade = async (id, revision) => {
     const text = await drive.ladeFassung(id, revision);
     return text === null ? null : liesFassung(text);
@@ -176,15 +192,15 @@ export function erzeugeAblauf({ db, drive, frage, ruhe = async () => {}, pause =
       vorbasis: merk && { schreibId: merk.schreibId, daten: merk.daten }, pruefeAb: datei?.revision ?? null,
     };
     await db.schreibeMeta(MERK, neuerMerk);
-    // Ein Backup ist Zugabe: scheitert es, gilt der Abgleich trotzdem
-    try { await backup(daten); } catch (err) { console.warn('Backup nicht möglich:', err); }
     if (!datei) {
       doppelteGeprueft = false; // vielleicht hat das andere Gerät gerade auch angelegt
+      sichereImHintergrund(daten);
       return true;
     }
     const alle = await drive.fassungen(neu.id);
     if (alle.slice(alle.indexOf(datei.revision) + 1).some((r) => r !== neu.revision)) return false;
     await db.schreibeMeta(MERK, { ...neuerMerk, pruefeAb: null });
+    sichereImHintergrund(daten);
     return true;
   }
 
@@ -196,6 +212,8 @@ export function erzeugeAblauf({ db, drive, frage, ruhe = async () => {}, pause =
       }
       throw new Error('Das andere Gerät speichert gerade. Bitte gleich noch einmal versuchen.');
     },
+    /** Wartet auf ein noch laufendes Backup (für Tests) */
+    backupFertig: async () => { while (backupLaeuft) await backupLaeuft; },
     /** Datenstand beim letzten Abgleich (oder null) */
     async stand() {
       return (await liesMerk())?.daten ?? null;
