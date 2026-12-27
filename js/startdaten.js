@@ -1,4 +1,4 @@
-// Startdaten der App: Bedarf, Lagerorte, Klärpunkte und Sicherheitshinweise.
+// Startdaten der App: Bedarf, Lagerorte und Sicherheitshinweise.
 // Quellen: BBK (Bundesamt für Bevölkerungsschutz), BLE (Bundesanstalt für Landwirtschaft und Ernährung),
 // Vorschlag und Schätzung ohne amtliche Quelle. Stückzahlen bei BBK sind Vorschläge.
 //
@@ -71,7 +71,7 @@ const LISTE = {
     [1209, 'Einweg- oder Campinggeschirr', fest(1), 'Satz', 3, M, 'BBK', 'Spart Abwaschwasser'],
   ],
   Wärme: [
-    [1301, 'Specksteinofen, 8 kW', fest(1), 'Stück', 1, geraet(12, 'Probebetrieb ohne Strom'), 'BBK', 'Siehe „Zu klären“ in der Übersicht', true],
+    [1301, 'Specksteinofen, 8 kW', fest(1), 'Stück', 1, geraet(12, 'Probebetrieb ohne Strom'), 'BBK', 'Nur mit freiem Abzug und CO-Melder betreiben. Ob er ohne Strom läuft, zeigt der Probebetrieb', true],
     [1302, 'Brennholz, trocken', fest(200), 'kg', 1, M, 'Schätzung', '100 bis 200 kg bei 4 bis 8 Stunden Volllast am Tag (4 kWh je kg, 80 % Wirkungsgrad)'],
     [1303, 'Anzündholz und Anzünder', fest(2), 'Packung', 1, M, 'Vorschlag', ''],
     [1304, 'Kohlenmonoxid-Melder, batteriebetrieben', fest(1), 'Stück', 1, geraet(1, 'Testknopf'), 'BBK', 'Im Raum mit dem Ofen; Austauschdatum des Herstellers eintragen'],
@@ -85,7 +85,7 @@ const LISTE = {
     [1404, 'Kerzen', fest(10), 'Stück', 3, M, 'BBK', 'Nie unbeaufsichtigt'],
     [1405, 'Powerbank', fest(2), 'Stück', 1, geraet(3, 'laden'), 'BBK', ''],
     [1406, 'Kfz-Ladegerät für Handys', fest(1), 'Stück', 2, M, 'Vorschlag', 'Motor nie in der Garage laufen lassen'],
-    [1407, 'Powerstation, 500 bis 1.000 Wh', fest(1), 'Stück', 3, geraet(3, 'laden'), 'Vorschlag', 'Für Licht, Handys, Radio. Vor dem Kauf „Zu klären“ Punkt 3 lesen'],
+    [1407, 'Powerstation, 500 bis 1.000 Wh', fest(1), 'Stück', 3, geraet(3, 'laden'), 'Vorschlag', 'Für Licht, Handys, Radio. Nie über eine Steckdose ins Hausnetz einspeisen'],
     [1408, 'Faltbares Solarmodul zur Powerstation', fest(1), 'Stück', 3, geraet(12, 'Test'), 'Vorschlag', 'Bringt im Winter wenig'],
   ],
   Information: [
@@ -151,6 +151,7 @@ export const SICHERHEITSHINWEISE = [
   'Gasflaschen nie in Räumen unter Erdgleiche lagern: Flüssiggas ist schwerer als Luft und sammelt sich am Boden.',
   'Ofen nur mit freiem Abzug und funktionierendem CO-Melder betreiben.',
   'Bei CO-Alarm, Kopfschmerzen, Schwindel oder Übelkeit: sofort alle ins Freie, dann 112.',
+  'Nie Strom über eine Steckdose ins Hausnetz einspeisen. Notstrom für Heizung oder Haus nur über eine fest installierte Lösung vom Fachbetrieb.',
 ];
 
 /** Allgemeine Anmerkungen aus der Startliste, je Bereich */
@@ -158,13 +159,6 @@ export const BEREICH_HINWEISE = {
   Lebensmittel: 'Die Mengen gelten für Erwachsene mit 2.200 kcal; Jugendliche können mehr brauchen. Etwa ein Drittel sollte ohne Kochen essbar sein (Vorschlag), falls der Grill bei Sturm nicht nutzbar ist.',
   Kochen: 'Backofen und Herd laufen mit Strom und zählen nicht zum Notvorrat.',
 };
-
-const KLAERPUNKTE = [
-  [4001, 'Läuft der Specksteinofen ohne Strom?', 'Hat er eine elektrische Luftsteuerung, eine Wassertasche mit Pumpe oder hängt er an einem Unterdruckwächter bzw. einer Lüftungsanlage? → Schornsteinfeger fragen, danach Probebetrieb.'],
-  [4002, 'Steht der Ofen so, dass alle vier im selben Raum schlafen können?', ''],
-  [4003, 'Kann die Gasheizung mit Notstrom laufen?', 'Nur über eine fest installierte Lösung vom Fachbetrieb (Heizung und Elektro). Nie selbst anschließen und nie Strom über eine Steckdose ins Hausnetz einspeisen. Voraussetzung ist, dass weiter Gas ankommt. → vor dem Kauf einer Powerstation klären.'],
-  [4004, 'Kommt bei Stromausfall noch Wasser aus der Leitung und läuft das Abwasser ab?', '→ Wasserversorger fragen; Hebeanlage im Haus?'],
-];
 
 const LAGERORTE = [[3001, 'Küche'], [3002, 'Vorratsraum'], [3003, 'Garage'], [3004, 'Außenbereich']];
 
@@ -207,9 +201,6 @@ export function erzeugeStartdaten() {
     bedarf,
     posten,
     lagerorte: LAGERORTE.map(([nr, name], i) => ({ id: startId(nr), name, reihenfolge: i + 1, ...stempel() })),
-    klaerpunkte: KLAERPUNKTE.map(([nr, frage, hinweis], i) => ({
-      id: startId(nr), frage, hinweis, ergebnis: '', erledigtAm: null, reihenfolge: i + 1, ...stempel(),
-    })),
   };
 }
 

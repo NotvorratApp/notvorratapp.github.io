@@ -374,5 +374,5 @@ test('Unterschiede zählen nur echte Änderungen', () => {
   assert.equal(anzahlUnterschiede(startStand(), d), 0);
   d.bedarf[0].notiz = 'neu';
   assert.equal(anzahlUnterschiede(startStand(), d), 1);
-  assert.equal(SAMMLUNGEN.length, 5);
+  assert.equal(SAMMLUNGEN.length, 4);
 });

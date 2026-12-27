@@ -24,7 +24,6 @@ test('alle Felder sind gültig, IDs eindeutig und bei jedem Aufruf gleich', () =
 
 test('Umfang der Startliste und Sicherheitshinweise', () => {
   assert.equal(daten.bedarf.length, 82);
-  assert.equal(daten.klaerpunkte.length, 4);
-  assert.equal(SICHERHEITSHINWEISE.length, 4);
-  assert.match(SICHERHEITSHINWEISE.join(' '), /nur im Freien.*Gasflaschen nie.*CO-Melder.*112/s);
+  assert.equal(SICHERHEITSHINWEISE.length, 5);
+  assert.match(SICHERHEITSHINWEISE.join(' '), /nur im Freien.*Gasflaschen nie.*CO-Melder.*112.*Nie Strom über eine Steckdose/s);
 });

@@ -1,11 +1,10 @@
 // Übersicht: Reichweite, „Zu erledigen“, wichtigste Lücken, Bestandsaufnahme, Sicherheitshinweise.
 
-import { aendere, ladeAlles } from '../db.js';
+import { ladeAlles } from '../db.js';
 import { h } from '../dom.js';
-import { formatDatum, formatMenge, heuteIso } from '../format.js';
+import { formatMenge, heuteIso } from '../format.js';
 import { STUFEN, istAktiv, luecken, postenMeldungen, reichweiten } from '../rechnen.js';
 import { SICHERHEITSHINWEISE } from '../startdaten.js';
-import { datenGeaendert, dialog, textfeld } from '../ui.js';
 import { abgleichZeile } from './abgleich-ui.js';
 import { PRIORITAET, beiKlick, etikett, formatTage, mehrzahl, ortsName } from './bausteine.js';
 import { zeigePosten } from './posten-dialoge.js';
@@ -16,7 +15,7 @@ const kachel = (titel, gruppe, ziel) => h('div', { class: 'kachel' },
   h('small', {}, gruppe.tage >= ziel ? `✓ Ziel ${ziel} Tage erreicht` : `von ${ziel} Tagen`));
 
 export async function zeigeUebersicht() {
-  const { haushalt, bedarf, posten, lagerorte, klaerpunkte } = await ladeAlles();
+  const { haushalt, bedarf, posten, lagerorte } = await ladeAlles();
   const heute = heuteIso();
   const zuBedarf = new Map(bedarf.map((b) => [b.id, b]));
   const { wasser, schwaechste } = reichweiten(bedarf, posten, haushalt, heute);
@@ -24,9 +23,6 @@ export async function zeigeUebersicht() {
   const faellig = posten.filter(istAktiv).flatMap((p) => postenMeldungen(p, zuBedarf.get(p.bedarfId), haushalt.vorwarnung, heute)
     .filter((m) => m.stufe === 'abgelaufen' || m.stufe === 'bald').map((m) => ({ p, m })))
     .sort((a, b) => STUFEN.indexOf(a.m.stufe) - STUFEN.indexOf(b.m.stufe) || (a.m.tage ?? 0) - (b.m.tage ?? 0));
-  const punkte = klaerpunkte.filter(istAktiv).sort((a, b) => a.reihenfolge - b.reihenfolge);
-  const offenePunkte = punkte.filter((k) => !k.erledigtAm);
-  const erledigtePunkte = punkte.filter((k) => k.erledigtAm);
   const alleLuecken = luecken(bedarf, posten, haushalt, heute);
   const offen = bedarf.filter((b) => istAktiv(b) && b.entscheidung === 'offen').length;
 
@@ -43,15 +39,11 @@ export async function zeigeUebersicht() {
       h('p', {}, `${mehrzahl(offen, 'Eintrag ist', 'Einträge sind')} noch nicht geprüft. Du kannst jederzeit unterbrechen.`),
       h('a', { class: 'knopf knopf-primaer', href: '#uebersicht/bestandsaufnahme' }, 'Bestandsaufnahme fortsetzen')),
     h('section', { class: 'karte' },
-      h('h2', {}, `Zu erledigen (${faellig.length + offenePunkte.length})`),
-      !faellig.length && !offenePunkte.length && h('p', {}, '✓ Nichts zu tun.'),
+      h('h2', {}, `Zu erledigen (${faellig.length})`),
+      !faellig.length && h('p', {}, '✓ Nichts zu tun.'),
       h('ul', { class: 'liste' },
         faellig.map(({ p, m }) => h('li', {}, h('button', { type: 'button', class: 'zeile zeile-knopf', onclick: beiKlick(() => zeigePosten(p.id)) },
-          h('span', { class: 'zeile-text' }, h('strong', {}, p.bezeichnung), etikett(m, p, zuBedarf.get(p.bedarfId)), h('small', {}, ortsName(p.lagerortId, lagerorte)))))),
-        offenePunkte.map((k) => klaerZeile(k)))),
-    erledigtePunkte.length > 0 && h('details', { class: 'karte' },
-      h('summary', {}, `Geklärt (${erledigtePunkte.length})`),
-      h('ul', { class: 'liste' }, erledigtePunkte.map((k) => klaerZeile(k)))),
+          h('span', { class: 'zeile-text' }, h('strong', {}, p.bezeichnung), etikett(m, p, zuBedarf.get(p.bedarfId)), h('small', {}, ortsName(p.lagerortId, lagerorte)))))))),
     h('section', { class: 'karte' },
       h('h2', {}, `Wichtigste Lücken (${alleLuecken.length})`),
       !alleLuecken.length && h('p', {}, '✓ Alles da.'),
@@ -68,27 +60,4 @@ export async function zeigeUebersicht() {
       h('ol', {}, SICHERHEITSHINWEISE.map((t) => h('li', {}, t)))),
     abgleichZeile(),
   ].filter(Boolean);
-}
-
-const klaerZeile = (k) => h('li', {}, h('button', { type: 'button', class: 'zeile zeile-knopf', onclick: () => klaere(k) },
-  h('span', { class: 'zeile-text' },
-    h('strong', {}, k.frage),
-    h('small', {}, k.erledigtAm ? `✓ geklärt am ${formatDatum(k.erledigtAm)}${k.ergebnis ? `: ${k.ergebnis}` : ''}` : `? Zu klären${k.ergebnis ? ` · Notiz: ${k.ergebnis}` : ''}`))));
-
-function klaere(k) {
-  const ergebnis = textfeld({ label: 'Ergebnis', wert: k.ergebnis });
-  const speichere = async (erledigtAm) => {
-    await aendere('klaerpunkte', k.id, { ergebnis: ergebnis.input.value.trim(), erledigtAm }, k.geaendertAm);
-    datenGeaendert();
-  };
-  dialog({
-    titel: k.frage,
-    inhalt: [k.hinweis && h('p', {}, k.hinweis), ergebnis.feld],
-    speichernText: k.erledigtAm ? 'Speichern' : 'Geklärt',
-    onSpeichern: () => speichere(k.erledigtAm ?? heuteIso()),
-    weitere: [{
-      text: k.erledigtAm ? 'Wieder offen' : 'Nur Notiz speichern',
-      async onclick(dlg) { await speichere(null); dlg.close(); },
-    }],
-  });
 }

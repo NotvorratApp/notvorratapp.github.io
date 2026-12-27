@@ -5,7 +5,7 @@
 //   { nach: 2, beschreibung: '…', migriere(daten) { …; return daten; } }
 // Fehlende Schritte laufen beim Start automatisch nacheinander.
 
-export const DATENMODELL_VERSION = 3;
+export const DATENMODELL_VERSION = 4;
 
 export const MIGRATIONEN = [
   {
@@ -25,10 +25,23 @@ export const MIGRATIONEN = [
       return daten;
     },
   },
+  {
+    nach: 4,
+    beschreibung: 'Die Liste „Zu klären“ entfällt; zwei Hinweise, die auf sie verwiesen, stehen jetzt für sich',
+    migriere(daten) {
+      delete daten.klaerpunkte;
+      const neu = {
+        'Siehe „Zu klären“ in der Übersicht': 'Nur mit freiem Abzug und CO-Melder betreiben. Ob er ohne Strom läuft, zeigt der Probebetrieb',
+        'Für Licht, Handys, Radio. Vor dem Kauf „Zu klären“ Punkt 3 lesen': 'Für Licht, Handys, Radio. Nie über eine Steckdose ins Hausnetz einspeisen',
+      };
+      for (const b of daten.bedarf) b.hinweis = neu[b.hinweis] ?? b.hinweis;
+      return daten;
+    },
+  },
 ];
 
-/** Bringt einen Datenstand auf die Zielversion. Das Original bleibt unverändert. */
-export function migriereDaten(daten, migrationen = MIGRATIONEN, zielVersion = DATENMODELL_VERSION) {
+/** Wirft einen verständlichen Fehler, wenn die Daten keine Version haben oder aus einer neueren App stammen */
+export function pruefeVersion(daten, zielVersion = DATENMODELL_VERSION) {
   if (!daten || !Number.isInteger(daten.version)) throw new Error('Datenstand ohne gültige Versionsnummer.');
   if (daten.version > zielVersion) {
     throw new Error(
@@ -36,6 +49,11 @@ export function migriereDaten(daten, migrationen = MIGRATIONEN, zielVersion = DA
       `diese App kennt bis ${zielVersion}). Bitte die App aktualisieren.`,
     );
   }
+}
+
+/** Bringt einen Datenstand auf die Zielversion. Das Original bleibt unverändert. */
+export function migriereDaten(daten, migrationen = MIGRATIONEN, zielVersion = DATENMODELL_VERSION) {
+  pruefeVersion(daten, zielVersion);
   let d = structuredClone(daten);
   const angewendet = [];
   while (d.version < zielVersion) {

@@ -1,7 +1,7 @@
 // Gemeinsame Grundlagen zum Datenstand. Reine Funktionen ohne Datenbank und Oberfläche.
 
 /** Alle Listen mit Nutzdaten */
-export const SAMMLUNGEN = ['haushalt', 'bedarf', 'posten', 'lagerorte', 'klaerpunkte'];
+export const SAMMLUNGEN = ['haushalt', 'bedarf', 'posten', 'lagerorte'];
 
 /** JSON mit sortierten Schlüsseln, damit gleiche Inhalte immer gleich aussehen */
 export function stabil(wert) {

@@ -10,7 +10,7 @@ import { DATENMODELL_VERSION, migriereDaten } from './migrationen.js';
 import { startStand } from './startdaten.js';
 
 const DB_NAME = 'vorrat';
-const DB_STRUKTUR_VERSION = 1;
+const DB_STRUKTUR_VERSION = 2;
 
 let dbVersprechen = null;
 
@@ -22,6 +22,8 @@ function oeffne() {
       for (const name of SAMMLUNGEN) {
         if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: 'id' });
       }
+      // Bis Version 1 gab es die Liste „Zu klären“
+      if (db.objectStoreNames.contains('klaerpunkte')) db.deleteObjectStore('klaerpunkte');
       if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'schluessel' });
     };
     anfrage.onsuccess = () => {

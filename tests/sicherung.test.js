@@ -11,6 +11,9 @@ function standV1() {
   for (const p of d.posten) delete p.gutBis;
   for (const b of d.bedarf) delete b.eigen;
   for (const liste of Object.values(d)) if (Array.isArray(liste)) for (const x of liste) delete x.geaendertVon;
+  d.klaerpunkte = [{ id: 'k1', frage: 'Frage?', hinweis: '', ergebnis: 'Antwort', erledigtAm: '2026-12-27', reihenfolge: 1, erstelltAm: 'x', geaendertAm: 'x', geloeschtAm: null }];
+  d.bedarf.find((b) => b.name.startsWith('Specksteinofen')).hinweis = 'Siehe „Zu klären“ in der Übersicht';
+  d.bedarf.find((b) => b.name.startsWith('Powerstation')).hinweis = 'Für Licht, Handys, Radio. Vor dem Kauf „Zu klären“ Punkt 3 lesen';
   return d;
 }
 
@@ -34,7 +37,7 @@ test('Sicherung: falsche oder beschädigte Dateien werden abgelehnt', () => {
   for (const [text, meldung] of [
     ['kein json', /beschädigt/], ['null', /keine Sicherung/], ['{"format":"anderes"}', /keine Sicherung/],
     [mit((d) => { delete d.posten; }), /unvollständig/], [mit((d) => { d.haushalt = []; }), /unvollständig/],
-    [mit((d) => { d.version = 99; }), /neueren App-Version/], [mit((d) => { d.posten[0].bedarfId = 'weg'; }), /beschädigt/],
+    [mit((d) => { d.version = 99; }), /neueren App-Version/], [mit((d) => { d.version = 99; delete d.lagerorte; }), /Bitte die App aktualisieren/], [mit((d) => { d.posten[0].bedarfId = 'weg'; }), /beschädigt/],
     [mit((d) => { d.posten[0].anzahl = '1'; }), /beschädigt/], [mit((d) => { d.posten[0].datum = '31.12.2027'; }), /beschädigt/],
     [mit((d) => { d.bedarf[1].id = d.bedarf[0].id; }), /beschädigt/], [mit((d) => { d.bedarf[0].sollStandard = null; }), /beschädigt/],
   ]) assert.throws(() => liesSicherung(text), meldung);

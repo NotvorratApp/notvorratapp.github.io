@@ -3,7 +3,7 @@
 
 import { SAMMLUNGEN } from './daten.js';
 import { EINHEITEN } from './format.js';
-import { DATENMODELL_VERSION, MIGRATIONEN, migriereDaten } from './migrationen.js';
+import { DATENMODELL_VERSION, MIGRATIONEN, migriereDaten, pruefeVersion } from './migrationen.js';
 import { istAktiv, zaehltMit } from './rechnen.js';
 import { BEREICHE, HAUSHALT_ID } from './startdaten.js';
 
@@ -31,7 +31,6 @@ const PRUEFUNG = {
     && ['mhd', 'verbrauch', 'verfall', 'ohne'].includes(d.datumsart) && istText(d.notiz)
     && [d.datum, d.gutBis, d.gekauftAm, d.zuletztGeprueftAm].every(istDatum),
   lagerorte: (d) => istText(d.name) && Number.isFinite(d.reihenfolge),
-  klaerpunkte: (d) => istText(d.frage) && istText(d.hinweis) && istText(d.ergebnis) && Number.isFinite(d.reihenfolge),
 };
 
 /** Liest den Text einer Sicherungsdatei. Liefert { erstelltAm, daten } oder wirft einen verständlichen Fehler. */
@@ -44,6 +43,8 @@ export function liesSicherung(text) {
 
 /** Prüft einen fremden Datenstand vollständig und bringt ihn auf das aktuelle Datenmodell */
 export function pruefeDatenstand(roh) {
+  // Zuerst die Version: Neuere Daten dürfen anders aufgebaut sein und sind deshalb nicht „beschädigt“
+  if (Number.isInteger(roh?.version)) pruefeVersion(roh);
   for (const s of SAMMLUNGEN) {
     if (!Array.isArray(roh?.[s]) || !roh[s].every((d) => d && istText(d.id))) throw new Error(`Die Sicherung ist unvollständig (${s}).`);
   }

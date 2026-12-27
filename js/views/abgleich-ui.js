@@ -64,13 +64,13 @@ function erstesVerbinden() {
   });
 }
 
-const SAMMLUNG = { haushalt: 'Haushalt', bedarf: 'Bedarfsliste', posten: 'Posten', lagerorte: 'Lagerort', klaerpunkte: 'Zu klären' };
+const SAMMLUNG = { haushalt: 'Haushalt', bedarf: 'Bedarfsliste', posten: 'Posten', lagerorte: 'Lagerort' };
 const ENTSCHEIDUNG = { offen: 'offen', gewollt: 'gewollt', nichtNoetig: 'nicht nötig' };
 const FELD = {
   personen: 'Personen', zieltage: 'Zieltage', vorwarnung: 'Vorwarnzeiten', name: 'Name', bereich: 'Bereich', sollEigen: 'Eigenes Soll', prioritaet: 'Priorität',
   entscheidung: 'Entscheidung', notiz: 'Notiz', reihenfolge: 'Reihenfolge', bezeichnung: 'Bezeichnung', bedarfId: 'Gehört zu', anzahl: 'Anzahl', inhalt: 'Inhalt je Packung',
   datum: 'Datum', datumsart: 'Art des Datums', gutBis: 'Geprüft, gut bis', lagerortId: 'Lagerort', gekauftAm: 'Gekauft am', zuletztGeprueftAm: 'Zuletzt geprüft am',
-  ergebnis: 'Ergebnis', erledigtAm: 'Geklärt am', geloeschtAm: 'Papierkorb',
+  geloeschtAm: 'Papierkorb',
 };
 
 function feldText(feld, wert, d, stand) {
@@ -109,7 +109,7 @@ function konflikte(liste, stand) {
         liste.length > 1 && h('div', { class: 'aktionen' }, alle('lokal', 'Überall dieses Gerät'), alle('fern', 'Überall das andere')),
         liste.map((k, i) => {
           const d = k.lokal ?? k.fern;
-          return h('fieldset', {}, h('legend', {}, `${SAMMLUNG[k.sammlung]}${k.sammlung === 'haushalt' ? '' : `: ${d.bezeichnung ?? d.name ?? d.frage}`}`),
+          return h('fieldset', {}, h('legend', {}, `${SAMMLUNG[k.sammlung]}${k.sammlung === 'haushalt' ? '' : `: ${d.bezeichnung ?? d.name}`}`),
             seite(k, i, 'lokal', 'Dieses Gerät'), seite(k, i, 'fern', 'Anderes Gerät (Google Drive)'));
         }),
       ],

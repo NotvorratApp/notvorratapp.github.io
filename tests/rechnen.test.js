@@ -49,7 +49,7 @@ test('deutsche Zahlen, Mengen und Datum', () => {
 });
 
 test('Migrationen: Reihenfolge, Lücken und neuere Daten', () => {
-  assert.equal(DATENMODELL_VERSION, 3);
+  assert.equal(DATENMODELL_VERSION, 4);
   const alt = { version: 1, x: 1 };
   const schritte = [{ nach: 3, migriere: (d) => ({ ...d, x: d.x * 10 }) }, { nach: 2, migriere: (d) => ({ ...d, x: d.x + 1 }) }];
   assert.deepEqual(migriereDaten(alt, schritte, 3), { daten: { version: 3, x: 20 }, angewendet: [2, 3] });
