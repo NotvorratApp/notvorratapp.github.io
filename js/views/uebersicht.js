@@ -6,6 +6,7 @@ import { heuteIso } from '../format.js';
 import { STUFEN, istAktiv, luecken, postenMeldungen, reichweiten } from '../rechnen.js';
 import { SICHERHEITSHINWEISE } from '../startdaten.js';
 import { abgleichZeile } from './abgleich-ui.js';
+import { springeZu } from './beschaffen.js';
 import { PRIORITAET, beiKlick, etikett, fehltText, formatTage, mehrzahl, ortsName } from './bausteine.js';
 import { zeigePosten } from './posten-dialoge.js';
 
@@ -47,9 +48,9 @@ export async function zeigeUebersicht() {
     h('section', { class: 'karte' },
       h('h2', {}, `Wichtigste Lücken (${alleLuecken.length})`),
       !alleLuecken.length && h('p', {}, '✓ Alles da.'),
-      h('ul', { class: 'liste' }, alleLuecken.slice(0, 5).map((l) => h('li', { class: 'zeile' },
+      h('ul', { class: 'liste' }, alleLuecken.slice(0, 5).map((l) => h('li', {}, h('button', { type: 'button', class: 'zeile zeile-knopf', onclick: () => springeZu(l.bedarf.id) },
         h('span', { class: 'zeile-text' }, h('strong', {}, l.bedarf.name), h('small', {}, `${l.bedarf.prioritaet} ${PRIORITAET[l.bedarf.prioritaet]}`)),
-        h('span', { class: 'zeile-wert' }, fehltText(l, haushalt))))),
+        h('span', { class: 'zeile-wert' }, `${fehltText(l, haushalt)} ›`))))),
       alleLuecken.length > 0 && h('a', { class: 'knopf', href: '#beschaffen' }, 'Alle Lücken ansehen')),
     h('section', { class: 'karte' },
       h('h2', {}, 'Notfallliste auf Papier'),

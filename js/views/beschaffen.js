@@ -8,7 +8,26 @@ import { NOTFALLLISTE_ID } from '../startdaten.js';
 import { PRIORITAET, abgelaufenText, beiKlick, bestandText, fehltText } from './bausteine.js';
 import { erfassePosten } from './posten-dialoge.js';
 
+let ziel = null; // Eintrag, zu dem die Übersicht springen will
+
+/** Öffnet „Beschaffen“ beim angegebenen Bedarf */
+export function springeZu(bedarfId) {
+  ziel = bedarfId;
+  location.hash = 'beschaffen';
+}
+
+/** Nach dem Zeichnen: Eintrag in die Mitte holen, hervorheben und seinen Knopf auswählen */
+function zeigeZiel() {
+  const eintrag = document.querySelector(`[data-luecke="${ziel}"]`);
+  ziel = null;
+  if (!eintrag) return;
+  eintrag.scrollIntoView({ block: 'center' });
+  eintrag.classList.add('hervorgehoben');
+  eintrag.querySelector('.knopf').focus({ preventScroll: true });
+}
+
 export async function zeigeBeschaffen() {
+  if (ziel) setTimeout(zeigeZiel, 60); // erst zeichnet app.js die Ansicht und scrollt nach oben
   const { haushalt, bedarf, posten } = await ladeAlles();
   const alle = luecken(bedarf, posten, haushalt, heuteIso());
   const ungeprueft = alle.filter((l) => l.bedarf.entscheidung === 'offen').length;
@@ -30,7 +49,7 @@ function zeile(luecke, haushalt, posten) {
   const { bedarf: b, fehlt, bestand, tage } = luecke;
   const abgelaufen = abgelaufenText(bestand, b);
   const vorgabe = { bedarfId: b.id, gekauftAm: heuteIso(), reichtTage: tage === null ? null : haushalt.zieltage - tage, ...(istZaehlbar(b.einheit) ? { anzahl: Math.ceil(fehlt), inhalt: 1 } : { anzahl: 1, inhalt: fehlt }) };
-  return h('li', { class: 'zeile' },
+  return h('li', { class: 'zeile', 'data-luecke': b.id },
     h('span', { class: 'zeile-text' },
       h('strong', {}, b.name),
       h('span', {}, fehltText(luecke, haushalt)),

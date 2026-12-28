@@ -297,3 +297,6 @@ body.schlicht { padding: 0; }
 .mengen .feld-paar:has(.feld:not([hidden]):only-of-type), .mengen .feld-paar:not(:has(.mit-einheit:not([hidden]))) { grid-template-columns: 1fr; }
 .schnell { margin: 14px 0; padding: 14px 0 4px; border-top: 1px solid var(--rand); }
 .karte-stand .schnell h3 { margin: 0 0 10px; }
+
+/* Eintrag, zu dem die Übersicht gesprungen ist */
+.zeile.hervorgehoben { width: auto; margin: 0 -10px; padding-inline: 10px; border-radius: var(--radius-klein); background: var(--akzent-leicht); box-shadow: inset 0 0 0 2px var(--akzent); }
