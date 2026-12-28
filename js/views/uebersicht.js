@@ -33,7 +33,7 @@ export async function zeigeUebersicht() {
       h('div', { class: 'kacheln' },
         wasser && kachel('Wasser', wasser, haushalt.zieltage),
         schwaechste && kachel(`Knappstes Essen: ${schwaechste.bedarf.name}`, schwaechste, haushalt.zieltage)),
-      !wasser && !schwaechste && h('p', { class: 'leise' }, 'Wasser und Lebensmittel sind als „nicht nötig“ markiert.')),
+      !wasser && !schwaechste && h('p', { class: 'leise' }, 'Wasser und Lebensmittel sind als „Brauchen wir nicht“ markiert.')),
     offen > 0 && h('section', { class: 'karte' },
       h('h2', {}, 'Bestandsaufnahme'),
       h('p', {}, `${mehrzahl(offen, 'Eintrag ist', 'Einträge sind')} noch nicht geprüft. Du kannst jederzeit unterbrechen.`),

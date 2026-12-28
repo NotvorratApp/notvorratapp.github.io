@@ -3,14 +3,13 @@
 import { aendere, fuehreAus, ladeAlles } from '../db.js';
 import { h } from '../dom.js';
 import { EINHEITEN, formatMenge, formatZahl, heuteIso, istZaehlbar, parseZahl } from '../format.js';
-import { bestand, geltendesSoll, istAktiv, rechneSoll, sollmenge } from '../rechnen.js';
+import { bedarfsStand, bestand, geltendesSoll, istAktiv, rechneSoll, sollmenge } from '../rechnen.js';
 import { BEREICHE, BEREICH_HINWEISE, MERKPOSTEN_IDS } from '../startdaten.js';
 import { auswahl, chips, datenGeaendert, dialog, eingabe, suchfeld, textfeld, toast } from '../ui.js';
-import { PRIORITAET, abgelaufenText, mehrzahl, speichereMitRueckgaengig } from './bausteine.js';
+import { ENTSCHEIDUNG, PRIORITAET, abgelaufenText, mehrzahl, speichereMitRueckgaengig, standEtikett } from './bausteine.js';
 
-const ENTSCHEIDUNG = { offen: 'offen', gewollt: 'gewollt', nichtNoetig: 'nicht nötig' };
 const ART = { verbrauch: 'Verbrauch', arznei: 'Arznei', geraet: 'Gerät', material: 'Material' };
-const FILTER = [['alle', 'Alle'], ['offen', 'Offen'], ['gewollt', 'Gewollt'], ['nichtNoetig', 'Nicht nötig']];
+const FILTER = [['alle', 'Alle'], ...Object.entries(ENTSCHEIDUNG)];
 
 // Suche und Filter bleiben erhalten, solange die App offen ist
 const zustand = { suche: '', filter: 'alle' };
@@ -56,7 +55,8 @@ function eintrag(b, posten, haushalt) {
   },
   h('span', { class: 'zeile-text' },
     h('strong', {}, b.name),
-    h('small', {}, `${b.prioritaet} ${PRIORITAET[b.prioritaet]} · ${ENTSCHEIDUNG[b.entscheidung]} · ${b.quelle}`),
+    standEtikett(bedarfsStand(b, posten, haushalt, heuteIso())),
+    h('small', {}, `${b.prioritaet} ${PRIORITAET[b.prioritaet]} · ${b.quelle}`),
     abgelaufen && h('small', {}, abgelaufen),
     b.hinweis && h('small', {}, b.hinweis),
     b.notiz && h('small', {}, `Notiz: ${b.notiz}`)),
@@ -96,7 +96,7 @@ function bearbeite(b, posten, haushalt) {
   const prio = auswahl({ label: 'Priorität', optionen: Object.entries(PRIORITAET).map(([w, t]) => [w, `${w} ${t}`]), wert: b.prioritaet });
   const entscheidung = auswahl({
     label: 'Entscheidung', wert: b.entscheidung,
-    optionen: [['offen', 'offen (noch nicht geprüft)'], ['gewollt', 'gewollt'], ['nichtNoetig', 'nicht nötig (zählt nicht mit)']],
+    optionen: [['offen', 'Offen (noch nicht geprüft)'], ['gewollt', 'Brauchen wir'], ['nichtNoetig', 'Brauchen wir nicht (zählt nicht mit)']],
   });
   const notiz = textfeld({ label: 'Eigene Notiz', wert: b.notiz, hilfe: b.art === 'arznei' ? 'Bitte keine Namen von Personen oder Medikamenten.' : null });
 

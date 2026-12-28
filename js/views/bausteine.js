@@ -15,7 +15,25 @@ const tageFormat = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, ma
 export const formatTage = (tage) => tageFormat.format(tage);
 
 export const mehrzahl = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
+
+/** Stand eines Bedarfs (bedarfsStand in rechnen.js): Symbol, Text und Farbe; nie nur über Farbe */
+export const STAND = {
+  offen: ['?', 'Noch offen', 'bald'],
+  vorhanden: ['✓', 'Vorhanden', 'gut'],
+  teilweise: ['◔', 'Teilweise vorhanden', 'demnaechst'],
+  fehlt: ['✕', 'Fehlt', 'abgelaufen'],
+  nichtNoetig: ['–', 'Brauchen wir nicht', 'ohne'],
+};
+/** Namen der gespeicherten Entscheidung; „gewollt“ heißt für den Nutzer „Brauchen wir“ */
+export const ENTSCHEIDUNG = { offen: 'Offen', gewollt: 'Brauchen wir', nichtNoetig: 'Brauchen wir nicht' };
+
 const inTagen = (tage) => (tage === 0 ? 'heute' : tage === 1 ? 'morgen' : `in ${tage} Tagen`);
+
+/** Etikett zum Stand eines Bedarfs */
+export function standEtikett(stand) {
+  const [symbol, text, farbe] = STAND[stand];
+  return h('span', { class: `etikett stufe-${farbe}` }, h('span', { 'aria-hidden': 'true' }, `${symbol} `), text);
+}
 
 /** Name des Datums, passend zur Art */
 export function datumsName(datumsart, bedarf) {

@@ -4,7 +4,7 @@ import { h } from '../dom.js';
 import { formatDatum, formatMenge } from '../format.js';
 import * as abgleich from '../sync/abgleich.js';
 import { dialog, eingabe, frage, toast } from '../ui.js';
-import { PRIORITAET, beiKlick, mehrzahl } from './bausteine.js';
+import { ENTSCHEIDUNG, PRIORITAET, beiKlick, mehrzahl } from './bausteine.js';
 
 export const zeitpunkt = (iso) => new Date(iso).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -65,7 +65,6 @@ function erstesVerbinden() {
 }
 
 const SAMMLUNG = { haushalt: 'Haushalt', bedarf: 'Bedarfsliste', posten: 'Posten', lagerorte: 'Lagerort' };
-const ENTSCHEIDUNG = { offen: 'offen', gewollt: 'gewollt', nichtNoetig: 'nicht nötig' };
 const FELD = {
   personen: 'Personen', zieltage: 'Zieltage', vorwarnung: 'Vorwarnzeiten', name: 'Name', bereich: 'Bereich', sollEigen: 'Eigenes Soll', prioritaet: 'Priorität',
   entscheidung: 'Entscheidung', notiz: 'Notiz', reihenfolge: 'Reihenfolge', bezeichnung: 'Bezeichnung', bedarfId: 'Gehört zu', anzahl: 'Anzahl', inhalt: 'Inhalt je Packung',

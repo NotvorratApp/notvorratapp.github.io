@@ -6,19 +6,10 @@ import { h } from '../dom.js';
 import { formatMenge, heuteIso } from '../format.js';
 import { ampel, bedarfsStand, bestand, istAktiv, nachFefo, naechsterOffener, sollmenge } from '../rechnen.js';
 import { datenGeaendert } from '../ui.js';
-import { PRIORITAET, abgelaufenText, beiKlick, etikett, mengenText, ortsName, speichereMitRueckgaengig } from './bausteine.js';
+import { PRIORITAET, STAND, abgelaufenText, beiKlick, etikett, mengenText, ortsName, speichereMitRueckgaengig } from './bausteine.js';
 import { erfassePosten, zeigePosten } from './posten-dialoge.js';
 
 const FERTIG = 'fertig';
-
-// Symbol, Text und Farbe je Stand; nie nur über Farbe
-const STAND = {
-  offen: ['?', 'Noch offen', 'bald'],
-  vorhanden: ['✓', 'Vorhanden', 'gut'],
-  teilweise: ['◔', 'Teilweise vorhanden', 'demnaechst'],
-  fehlt: ['✕', 'Fehlt', 'abgelaufen'],
-  nichtNoetig: ['–', 'Nicht nötig', 'ohne'],
-};
 
 let aktuell = null; // ID des gezeigten Eintrags oder FERTIG
 let warOffen = null; // ID, wenn der gezeigte Eintrag beim letzten Zeichnen offen war
@@ -98,7 +89,7 @@ export async function zeigeBestandsaufnahme() {
       offen && erfasst.length > 0 && knopf('Stimmt so', antworte(() => speichere('geprüft.', 'gewollt')), 'knopf-primaer'),
       knopf(erfasst.length ? 'Weitere erfassen' : 'Haben wir', antworte(() => erfassePosten({ vorgabe: { bedarfId: b.id } })), erfasst.length ? '' : 'knopf-primaer'),
       !erfasst.length && b.entscheidung !== 'gewollt' && knopf('Fehlt', antworte(() => speichere('fehlt, steht unter Beschaffen.', 'gewollt'))),
-      b.entscheidung !== 'nichtNoetig' && knopf('Brauchen wir nicht', antworte(() => speichere('nicht nötig.', 'nichtNoetig'))),
+      b.entscheidung !== 'nichtNoetig' && knopf('Brauchen wir nicht', antworte(() => speichere('brauchen wir nicht.', 'nichtNoetig'))),
       !offen && knopf('Wieder auf offen setzen', beiKlick(async () => {
         zurueckgesetzt = b.id;
         beantwortet = null;
