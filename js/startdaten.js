@@ -18,7 +18,8 @@ export const HAUSHALT_ID = startId(5001);
 
 /** Dauermedikamente und Bargeld: nur „vorhanden“, ohne Menge, Betrag oder eigenen Namen */
 export const BARGELD_ID = startId(1901);
-export const MERKPOSTEN_IDS = [startId(1601), BARGELD_ID];
+export const DAUERMEDIKAMENTE_ID = startId(1601);
+export const MERKPOSTEN_IDS = [DAUERMEDIKAMENTE_ID, BARGELD_ID];
 
 /** Bedarfseintrag „Gedruckte Notfallliste“ und die feste Kennung des Postens nach dem ersten Druck */
 export const NOTFALLLISTE_ID = startId(1908);
@@ -186,6 +187,7 @@ export function erzeugeStartdaten() {
         posten.push({
           id: startId(nr + 1000), bedarfId: startId(nr), bezeichnung: name,
           anzahl: 1, inhalt: 1, datum: null, datumsart: 'ohne', gutBis: null,
+          packungsinhalt: null, staerke: '', reichtTage: null,
           lagerortId: null, gekauftAm: null, notiz: '', zuletztGeprueftAm: null,
           ...stempel(),
         });

@@ -6,7 +6,7 @@ import { EINHEITEN, formatMenge, formatZahl, heuteIso, istZaehlbar, parseZahl } 
 import { bedarfsStand, bestand, geltendesSoll, istAktiv, rechneSoll, sollmenge } from '../rechnen.js';
 import { BEREICHE, BEREICH_HINWEISE, MERKPOSTEN_IDS } from '../startdaten.js';
 import { auswahl, chips, datenGeaendert, dialog, eingabe, suchfeld, textfeld, toast } from '../ui.js';
-import { ENTSCHEIDUNG, PRIORITAET, abgelaufenText, mehrzahl, speichereMitRueckgaengig, standEtikett } from './bausteine.js';
+import { ENTSCHEIDUNG, PRIORITAET, abgelaufenText, bestandText, mehrzahl, speichereMitRueckgaengig, standEtikett } from './bausteine.js';
 
 const ART = { verbrauch: 'Verbrauch', arznei: 'Arznei', geraet: 'Gerät', material: 'Material' };
 const FILTER = [['alle', 'Alle'], ...Object.entries(ENTSCHEIDUNG)];
@@ -61,8 +61,8 @@ function eintrag(b, posten, haushalt) {
     b.hinweis && h('small', {}, b.hinweis),
     b.notiz && h('small', {}, `Notiz: ${b.notiz}`)),
   h('span', { class: 'zeile-wert' },
-    formatMenge(sollmenge(b, haushalt), b.einheit),
-    h('small', {}, `da ${formatZahl(da.vorhanden)}`),
+    MERKPOSTEN_IDS.includes(b.id) ? h('small', {}, bestandText(b, posten, haushalt, heuteIso()))
+      : [formatMenge(sollmenge(b, haushalt), b.einheit), h('small', {}, `da ${formatZahl(da.vorhanden)}`)],
     b.sollEigen && h('small', {}, 'eigenes Soll')));
 }
 

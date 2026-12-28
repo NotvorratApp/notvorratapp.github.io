@@ -15,6 +15,17 @@ export const formatZahl = (zahl) => zahlFormat.format(zahl);
 /** (13.2, "kg") → "13,2 kg"; (2, "Packung") → "2 Packungen" */
 export const formatMenge = (menge, einheit) => `${formatZahl(menge)} ${menge === 1 ? einheit : MEHRZAHL[einheit] ?? einheit}`;
 
+/** Kleine Mengen in g oder ml: (0.5, "kg") → "500 g" */
+export const formatInhalt = (menge, einheit) => (menge < 1 && ['kg', 'l'].includes(einheit)
+  ? `${formatZahl(Math.round(menge * 1000000) / 1000)} ${einheit === 'kg' ? 'g' : 'ml'}` : formatMenge(menge, einheit));
+
+/** Was in einer Packung stecken kann (freiwillige Angabe am Posten) */
+export const PACKUNGSEINHEITEN = ['Tabletten', 'Kapseln', 'Zäpfchen', 'Beutel', 'Stück', 'ml', 'g'];
+const EINZAHL = { Tabletten: 'Tablette', Kapseln: 'Kapsel' };
+
+/** { menge: 20, einheit: "Tabletten" } → "20 Tabletten" */
+export const formatPackungsinhalt = ({ menge, einheit }) => `${formatZahl(menge)} ${menge === 1 ? EINZAHL[einheit] ?? einheit : einheit}`;
+
 /** "2026-12-26…" → "26.12.2026" */
 export function formatDatum(iso) {
   const [j, m, t] = iso.slice(0, 10).split('-');

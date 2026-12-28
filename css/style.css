@@ -287,3 +287,13 @@ body.schlicht { padding: 0; }
 .karte-stand { border: 2px solid var(--stufe-text); overflow: hidden; }
 .karte-stand .stand { margin: -16px -16px 12px; padding: 10px 16px; background: var(--stufe-bg); color: var(--stufe-text); font-size: 1.1rem; font-weight: 700; }
 .karte-stand h3 { margin: 14px 0 0; font-size: 1rem; }
+
+/* Menge mit Einheit nebeneinander, schnelle Erfassung in der Bestandsaufnahme */
+.mit-einheit { display: grid; grid-template-columns: 1fr auto; column-gap: 6px; }
+.mit-einheit label { grid-column: 1 / -1; }
+.mit-einheit select { width: auto; min-width: 74px; padding-inline: 8px; }
+.mit-einheit input:has(+ select[hidden]) { grid-column: 1 / -1; }
+.mengen .feld-paar { grid-template-columns: 2fr 3fr; }
+.mengen .feld-paar:has(.feld:not([hidden]):only-of-type), .mengen .feld-paar:not(:has(.mit-einheit:not([hidden]))) { grid-template-columns: 1fr; }
+.schnell { margin: 14px 0; padding: 14px 0 4px; border-top: 1px solid var(--rand); }
+.karte-stand .schnell h3 { margin: 0 0 10px; }

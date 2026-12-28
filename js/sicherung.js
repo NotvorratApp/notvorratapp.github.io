@@ -2,7 +2,7 @@
 // Vor dem Einlesen wird alles geprüft, damit eine beschädigte Datei nie den Bestand ersetzt.
 
 import { SAMMLUNGEN } from './daten.js';
-import { EINHEITEN } from './format.js';
+import { EINHEITEN, PACKUNGSEINHEITEN } from './format.js';
 import { DATENMODELL_VERSION, MIGRATIONEN, migriereDaten, pruefeVersion } from './migrationen.js';
 import { istAktiv, zaehltMit } from './rechnen.js';
 import { BEREICHE, HAUSHALT_ID } from './startdaten.js';
@@ -28,6 +28,8 @@ const PRUEFUNG = {
     && istText(d.quelle) && istText(d.hinweis) && istText(d.notiz) && Number.isFinite(d.reihenfolge)
     && (d.art !== 'geraet' || (istGanz(d.pruefintervallMonate) && istText(d.pruefaufgabe))),
   posten: (d, daten) => daten.bedarf.some((b) => b.id === d.bedarfId) && istText(d.bezeichnung) && istGanz(d.anzahl) && istZahl(d.inhalt)
+    && (d.packungsinhalt === null || (istZahl(d.packungsinhalt?.menge) && PACKUNGSEINHEITEN.includes(d.packungsinhalt.einheit)))
+    && istText(d.staerke) && (d.reichtTage === null || istGanz(d.reichtTage))
     && ['mhd', 'verbrauch', 'verfall', 'ohne'].includes(d.datumsart) && istText(d.notiz)
     && [d.datum, d.gutBis, d.gekauftAm, d.zuletztGeprueftAm].every(istDatum),
   lagerorte: (d) => istText(d.name) && Number.isFinite(d.reihenfolge),

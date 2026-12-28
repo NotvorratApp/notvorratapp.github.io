@@ -1,7 +1,7 @@
 // Oberfläche des Abgleichs: Anzeige oben, Konfliktabfrage, Einrichtung, Backups.
 
 import { h } from '../dom.js';
-import { formatDatum, formatMenge } from '../format.js';
+import { formatDatum, formatInhalt, formatMenge, formatPackungsinhalt } from '../format.js';
 import * as abgleich from '../sync/abgleich.js';
 import { dialog, eingabe, frage, toast } from '../ui.js';
 import { ENTSCHEIDUNG, PRIORITAET, beiKlick, mehrzahl } from './bausteine.js';
@@ -69,7 +69,7 @@ const FELD = {
   personen: 'Personen', zieltage: 'Zieltage', vorwarnung: 'Vorwarnzeiten', name: 'Name', bereich: 'Bereich', sollEigen: 'Eigenes Soll', prioritaet: 'Priorität',
   entscheidung: 'Entscheidung', notiz: 'Notiz', reihenfolge: 'Reihenfolge', bezeichnung: 'Bezeichnung', bedarfId: 'Gehört zu', anzahl: 'Anzahl', inhalt: 'Inhalt je Packung',
   datum: 'Datum', datumsart: 'Art des Datums', gutBis: 'Geprüft, gut bis', lagerortId: 'Lagerort', gekauftAm: 'Gekauft am', zuletztGeprueftAm: 'Zuletzt geprüft am',
-  geloeschtAm: 'Papierkorb',
+  packungsinhalt: 'Packungsinhalt', staerke: 'Wirkstärke', reichtTage: 'Reicht für Tage', geloeschtAm: 'Papierkorb',
 };
 
 function feldText(feld, wert, d, stand) {
@@ -82,7 +82,8 @@ function feldText(feld, wert, d, stand) {
   if (feld === 'datumsart') return { mhd: 'MHD', verbrauch: 'zu verbrauchen bis', verfall: 'Verfallsdatum', ohne: 'ohne' }[wert];
   if (feld === 'lagerortId') return stand.lagerorte.find((o) => o.id === wert)?.name ?? 'gelöschter Ort';
   if (feld === 'bedarfId') return stand.bedarf.find((b) => b.id === wert)?.name ?? '–';
-  if (feld === 'inhalt') return formatMenge(wert, stand.bedarf.find((b) => b.id === d.bedarfId)?.einheit ?? '');
+  if (feld === 'packungsinhalt') return formatPackungsinhalt(wert);
+  if (feld === 'inhalt') return formatInhalt(wert, stand.bedarf.find((b) => b.id === d.bedarfId)?.einheit ?? '');
   if (/^\d{4}-\d{2}-\d{2}/.test(wert)) return formatDatum(wert);
   return String(wert);
 }

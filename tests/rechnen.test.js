@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { erzeugeStartdaten } from '../js/startdaten.js';
 import { sollmenge, zaehltMit } from '../js/rechnen.js';
-import { formatDatum, formatMenge, parseZahl } from '../js/format.js';
+import { formatDatum, formatInhalt, formatMenge, formatPackungsinhalt, parseZahl } from '../js/format.js';
 import { DATENMODELL_VERSION, migriereDaten } from '../js/migrationen.js';
 
 const { bedarf, haushalt: [haushalt] } = erzeugeStartdaten();
@@ -35,6 +35,11 @@ test('„nicht nötig“ und Gelöschtes zählen nicht mit', () => {
   assert.equal(zaehltMit({ ...von('Kerzen'), geloeschtAm: '2026-12-26' }), false);
 });
 
+test('kleine Mengen in g und ml, Packungsinhalt mit Einzahl', () => {
+  assert.deepEqual([formatInhalt(0.5, 'kg'), formatInhalt(0.033, 'l'), formatInhalt(1.5, 'l'), formatInhalt(1, 'Stück')], ['500 g', '33 ml', '1,5 l', '1 Stück']);
+  assert.deepEqual([formatPackungsinhalt({ menge: 20, einheit: 'Tabletten' }), formatPackungsinhalt({ menge: 1, einheit: 'Tabletten' }), formatPackungsinhalt({ menge: 100, einheit: 'ml' })], ['20 Tabletten', '1 Tablette', '100 ml']);
+});
+
 test('deutsche Zahlen, Mengen und Datum', () => {
   assert.equal(formatMenge(13.2, 'kg'), '13,2 kg');
   assert.equal(formatMenge(1, 'Packung'), '1 Packung');
@@ -49,7 +54,7 @@ test('deutsche Zahlen, Mengen und Datum', () => {
 });
 
 test('Migrationen: Reihenfolge, Lücken und neuere Daten', () => {
-  assert.equal(DATENMODELL_VERSION, 4);
+  assert.equal(DATENMODELL_VERSION, 5);
   const alt = { version: 1, x: 1 };
   const schritte = [{ nach: 3, migriere: (d) => ({ ...d, x: d.x * 10 }) }, { nach: 2, migriere: (d) => ({ ...d, x: d.x + 1 }) }];
   assert.deepEqual(migriereDaten(alt, schritte, 3), { daten: { version: 3, x: 20 }, angewendet: [2, 3] });

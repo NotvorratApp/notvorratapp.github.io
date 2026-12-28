@@ -31,7 +31,7 @@ function geraet(wolke, name, antworten = {}) {
     posten(bezeichnung, felder = {}) {
       const id = `${name}-${uhr += 1}`;
       daten.posten.push({
-        id, bedarfId: WASSER, bezeichnung, anzahl: 1, inhalt: 1, datum: null, datumsart: 'ohne', gutBis: null, lagerortId: null, gekauftAm: null,
+        id, bedarfId: WASSER, bezeichnung, anzahl: 1, inhalt: 1, datum: null, datumsart: 'ohne', gutBis: null, packungsinhalt: null, staerke: '', reichtTage: null, lagerortId: null, gekauftAm: null,
         notiz: '', zuletztGeprueftAm: null, erstelltAm: zeit(), geaendertAm: zeit(), geaendertVon: name, geloeschtAm: null, ...felder,
       });
       return id;

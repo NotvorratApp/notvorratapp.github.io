@@ -5,7 +5,7 @@
 //   { nach: 2, beschreibung: '…', migriere(daten) { …; return daten; } }
 // Fehlende Schritte laufen beim Start automatisch nacheinander.
 
-export const DATENMODELL_VERSION = 4;
+export const DATENMODELL_VERSION = 5;
 
 export const MIGRATIONEN = [
   {
@@ -35,6 +35,18 @@ export const MIGRATIONEN = [
         'Für Licht, Handys, Radio. Vor dem Kauf „Zu klären“ Punkt 3 lesen': 'Für Licht, Handys, Radio. Nie über eine Steckdose ins Hausnetz einspeisen',
       };
       for (const b of daten.bedarf) b.hinweis = neu[b.hinweis] ?? b.hinweis;
+      return daten;
+    },
+  },
+  {
+    nach: 5,
+    beschreibung: 'Genaue Angaben am Posten: Inhalt je Packung, Wirkstärke, „reicht für … Tage“ (Dauermedikamente)',
+    migriere(daten) {
+      for (const p of daten.posten) {
+        p.packungsinhalt ??= null;
+        p.staerke ??= '';
+        p.reichtTage ??= null;
+      }
       return daten;
     },
   },

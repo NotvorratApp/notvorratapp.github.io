@@ -52,6 +52,7 @@ export function schritteNachDruck({ bedarf, posten }, heute, festeId) {
       ? { sammlung: 'posten', id: festeId, felder: { zuletztGeprueftAm: heute, geloeschtAm: null } }
       : { sammlung: 'posten', neu: {
         id: festeId, bedarfId: NOTFALLLISTE_ID, bezeichnung: b.name, anzahl: 1, inhalt: 1, datum: null, datumsart: 'ohne', gutBis: null,
+        packungsinhalt: null, staerke: '', reichtTage: null,
         lagerortId: null, gekauftAm: null, notiz: '', zuletztGeprueftAm: heute,
       } });
   }

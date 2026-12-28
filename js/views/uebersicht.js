@@ -2,11 +2,11 @@
 
 import { ladeAlles } from '../db.js';
 import { h } from '../dom.js';
-import { formatMenge, heuteIso } from '../format.js';
+import { heuteIso } from '../format.js';
 import { STUFEN, istAktiv, luecken, postenMeldungen, reichweiten } from '../rechnen.js';
 import { SICHERHEITSHINWEISE } from '../startdaten.js';
 import { abgleichZeile } from './abgleich-ui.js';
-import { PRIORITAET, beiKlick, etikett, formatTage, mehrzahl, ortsName } from './bausteine.js';
+import { PRIORITAET, beiKlick, etikett, fehltText, formatTage, mehrzahl, ortsName } from './bausteine.js';
 import { zeigePosten } from './posten-dialoge.js';
 
 const kachel = (titel, gruppe, ziel) => h('div', { class: 'kachel' },
@@ -49,7 +49,7 @@ export async function zeigeUebersicht() {
       !alleLuecken.length && h('p', {}, '✓ Alles da.'),
       h('ul', { class: 'liste' }, alleLuecken.slice(0, 5).map((l) => h('li', { class: 'zeile' },
         h('span', { class: 'zeile-text' }, h('strong', {}, l.bedarf.name), h('small', {}, `${l.bedarf.prioritaet} ${PRIORITAET[l.bedarf.prioritaet]}`)),
-        h('span', { class: 'zeile-wert' }, `fehlt ${formatMenge(l.fehlt, l.bedarf.einheit)}`)))),
+        h('span', { class: 'zeile-wert' }, fehltText(l, haushalt))))),
       alleLuecken.length > 0 && h('a', { class: 'knopf', href: '#beschaffen' }, 'Alle Lücken ansehen')),
     h('section', { class: 'karte' },
       h('h2', {}, 'Notfallliste auf Papier'),

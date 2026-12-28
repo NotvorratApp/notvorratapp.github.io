@@ -2,8 +2,9 @@
 
 import { fuehreAus, macheRueckgaengig } from '../db.js';
 import { h } from '../dom.js';
-import { formatDatum, formatMenge, formatZahl, istZaehlbar } from '../format.js';
-import { NACH_ABLAUF, istAktiv, menge } from '../rechnen.js';
+import { formatDatum, formatInhalt, formatMenge, formatPackungsinhalt, formatZahl, istZaehlbar } from '../format.js';
+import { NACH_ABLAUF, bestand, istAktiv, menge, sollmenge, tageAbdeckung } from '../rechnen.js';
+import { MERKPOSTEN_IDS } from '../startdaten.js';
 import { datenGeaendert, toast } from '../ui.js';
 
 export const PRIORITAET = { 1: 'Muss', 2: 'Empfohlen', 3: 'Optional' };
@@ -60,12 +61,38 @@ export function meldungText(m, p, bedarf) {
 export const etikett = (m, p, bedarf) => h('span', { class: `etikett stufe-${m.stufe}` },
   h('span', { 'aria-hidden': 'true' }, `${SYMBOL[m.stufe]} `), meldungText(m, p, bedarf));
 
-/** „4 × 0,5 kg = 2 kg“ oder einfach „3 Stück“ */
-export function mengenText(p, bedarf) {
-  if (istZaehlbar(bedarf.einheit) && p.inhalt === 1) return formatMenge(p.anzahl, bedarf.einheit);
-  return p.anzahl === 1 ? formatMenge(p.inhalt, bedarf.einheit)
-    : `${formatZahl(p.anzahl)} × ${formatMenge(p.inhalt, bedarf.einheit)} = ${formatMenge(menge(p), bedarf.einheit)}`;
+/** Was in einer Packung ist: „500 g“, „20 Tabletten (400 mg)“ (oder null) */
+export function packungText(p, bedarf) {
+  if (!istZaehlbar(bedarf.einheit)) return formatInhalt(p.inhalt, bedarf.einheit);
+  const teile = [p.packungsinhalt ? formatPackungsinhalt(p.packungsinhalt) : p.inhalt !== 1 && formatMenge(p.inhalt, bedarf.einheit), p.staerke && `(${p.staerke})`].filter(Boolean);
+  return teile.length ? teile.join(' ') : null;
 }
+
+/** „6 × 500 g = 3 kg“, „2 Packungen à 20 Tabletten (400 mg) = 40 Tabletten“ oder einfach „3 Stück“ */
+export function mengenText(p, bedarf) {
+  if (MERKPOSTEN_IDS.includes(bedarf.id)) return p.reichtTage ? `reicht für ${mehrzahl(p.reichtTage, 'Tag', 'Tage')}` : 'vorhanden';
+  const innen = packungText(p, bedarf);
+  if (!istZaehlbar(bedarf.einheit) || p.inhalt !== 1) {
+    return p.anzahl === 1 ? innen : `${formatZahl(p.anzahl)} × ${innen} = ${formatInhalt(menge(p), bedarf.einheit)}`;
+  }
+  const packungen = formatMenge(p.anzahl, bedarf.einheit);
+  if (!p.packungsinhalt) return innen ? `${packungen} ${innen}` : packungen;
+  const summe = p.anzahl > 1 ? ` = ${formatPackungsinhalt({ ...p.packungsinhalt, menge: Math.round(p.packungsinhalt.menge * p.anzahl * 1000) / 1000 })}` : '';
+  return `${packungen} à ${innen}${summe}`;
+}
+
+/** Bestand gegen Soll: „4 kg von 16 kg erfasst“, bei Dauermedikamenten „reicht für 6 von 10 Tagen“ */
+export function bestandText(bedarf, posten, haushalt, heute) {
+  const tage = tageAbdeckung(bedarf, posten, heute);
+  if (tage !== null) return `reicht für ${tage} von ${haushalt.zieltage} Tagen`;
+  const { vorhanden } = bestand(bedarf, posten, heute);
+  if (MERKPOSTEN_IDS.includes(bedarf.id)) return vorhanden > 0 ? 'vorhanden' : 'noch nichts erfasst';
+  return `${formatMenge(vorhanden, bedarf.einheit)} von ${formatMenge(sollmenge(bedarf, haushalt), bedarf.einheit)} erfasst`;
+}
+
+/** Text zu einer Lücke aus luecken() */
+export const fehltText = ({ bedarf, fehlt, tage }, haushalt) => (tage !== null ? `fehlt für ${mehrzahl(haushalt.zieltage - tage, 'Tag', 'Tage')}`
+  : MERKPOSTEN_IDS.includes(bedarf.id) ? 'fehlt' : `fehlt ${formatMenge(fehlt, bedarf.einheit)}`);
 
 /** „dazu 2 kg über MHD, bitte prüfen“ (oder null) */
 export function abgelaufenText(b, bedarf) {

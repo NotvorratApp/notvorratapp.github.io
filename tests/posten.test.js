@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { erzeugeStartdaten } from '../js/startdaten.js';
 import {
   NACH_ABLAUF, ampel, bedarfsStand, bestand, fehlmenge, istAbgelaufen, luecken, naechsterOffener, nachEntnahme, nachFefo, plusMonate,
-  postenMeldungen, reichweite, reichweiten, tageBis,
+  postenMeldungen, reichweite, reichweiten, tageAbdeckung, tageBis,
 } from '../js/rechnen.js';
 import { heuteIso, parseDatum } from '../js/format.js';
 
@@ -15,7 +15,7 @@ const von = (name) => bedarf.find((b) => b.name === name);
 const wasser = von('Trinkwasser');
 let nr = 0;
 const posten = (b, felder = {}) => ({
-  id: `p${++nr}`, bedarfId: b.id, bezeichnung: 'Test', anzahl: 1, inhalt: 1, datum: null, datumsart: 'ohne', gutBis: null,
+  id: `p${++nr}`, bedarfId: b.id, bezeichnung: 'Test', anzahl: 1, inhalt: 1, datum: null, datumsart: 'ohne', gutBis: null, packungsinhalt: null, staerke: '', reichtTage: null,
   gekauftAm: null, zuletztGeprueftAm: null, erstelltAm: '2027-01-01T00:00:00.000Z', geloeschtAm: null, ...felder,
 });
 const mitMhd = (datum, felder) => posten(wasser, { datumsart: 'mhd', datum, ...felder });
@@ -92,6 +92,17 @@ test('Fehlmenge: nie negativ, nicht bei „nicht nötig“, ohne Rechenreste', (
   assert.equal(fehlmenge(wasser, [mitMhd('2028-01-01', { anzahl: 100 })], haushalt, HEUTE), 0);
   assert.equal(fehlmenge(fett, [posten(fett, { inhalt: 0.1, anzahl: 3 })], haushalt, HEUTE), 1.02);
   assert.equal(fehlmenge({ ...wasser, entscheidung: 'nichtNoetig' }, [], haushalt, HEUTE), 0);
+});
+
+test('Dauermedikamente: „reicht für … Tage“ zählt gegen die Zieltage', () => {
+  const dauer = { ...von('Persönliche Dauermedikamente'), entscheidung: 'gewollt' };
+  const p = (reichtTage, felder) => posten(dauer, { reichtTage, ...felder });
+  const stand = (...liste) => [bedarfsStand(dauer, liste, haushalt, HEUTE), tageAbdeckung(dauer, liste, HEUTE)];
+  assert.deepEqual(stand(), ['fehlt', null]);
+  assert.deepEqual(stand(p(6)), ['teilweise', 6]);
+  assert.deepEqual(stand(p(6), p(4)), ['vorhanden', 10]);
+  assert.deepEqual(stand(p(null)), ['vorhanden', null]); // ohne Angabe: reicht für alle Zieltage
+  assert.deepEqual(stand(p(30, { datum: '2027-01-01', datumsart: 'verfall' })), ['fehlt', null]);
 });
 
 test('Lücken: nach Priorität, Vorhandenes fehlt nicht', () => {

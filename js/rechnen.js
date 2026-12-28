@@ -117,9 +117,18 @@ export function bestand(bedarf, posten, heute) {
   return { vorhanden: runde(vorhanden), ueberMhd: runde(ueberMhd), abgelaufen: runde(abgelaufen) };
 }
 
+/**
+ * Für Posten mit „reicht für … Tage“ (Dauermedikamente): Summe der Tage. null = keine Angabe in Tagen,
+ * dann heißt „vorhanden“: reicht für alle Zieltage.
+ */
+export function tageAbdeckung(bedarf, posten, heute) {
+  const da = posten.filter((p) => p.bedarfId === bedarf.id && istAktiv(p) && !istAbgelaufen(p, heute));
+  return da.length && da.every((p) => p.reichtTage) ? da.reduce((summe, p) => summe + p.reichtTage, 0) : null;
+}
+
 /** Fehlmenge = Soll − Bestand, nie negativ; „nicht nötig“ fehlt nie */
 export const fehlmenge = (bedarf, posten, haushalt, heute) => (zaehltMit(bedarf)
-  ? Math.max(0, runde(sollmenge(bedarf, haushalt) - bestand(bedarf, posten, heute).vorhanden)) : 0);
+  ? (tageAbdeckung(bedarf, posten, heute) ?? Infinity) < haushalt.zieltage ? sollmenge(bedarf, haushalt) : Math.max(0, runde(sollmenge(bedarf, haushalt) - bestand(bedarf, posten, heute).vorhanden)) : 0);
 
 /** Stand eines Bedarfs in der Bestandsaufnahme. „offen“ heißt: noch nicht geprüft, auch wenn schon etwas erfasst ist. */
 export function bedarfsStand(bedarf, posten, haushalt, heute) {
@@ -130,7 +139,7 @@ export function bedarfsStand(bedarf, posten, haushalt, heute) {
 
 /** Alle Lücken, nach Priorität und Reihenfolge der Liste */
 export const luecken = (bedarf, posten, haushalt, heute) => bedarf
-  .map((b) => ({ bedarf: b, fehlt: fehlmenge(b, posten, haushalt, heute), bestand: bestand(b, posten, heute) }))
+  .map((b) => ({ bedarf: b, fehlt: fehlmenge(b, posten, haushalt, heute), bestand: bestand(b, posten, heute), tage: tageAbdeckung(b, posten, heute) }))
   .filter((l) => l.fehlt > 0)
   .sort((a, b) => a.bedarf.prioritaet - b.bedarf.prioritaet || a.bedarf.reihenfolge - b.bedarf.reihenfolge);
 

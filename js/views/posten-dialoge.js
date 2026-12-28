@@ -2,13 +2,24 @@
 
 import { fuehreAus, ladeAlles } from '../db.js';
 import { h } from '../dom.js';
-import { formatDatum, formatMenge, formatZahl, heuteIso, istZaehlbar, parseDatum, parseZahl } from '../format.js';
+import { formatDatum, heuteIso, parseDatum, parseZahl } from '../format.js';
 import { geltendesDatum, istAbgelaufen, istAktiv, nachEntnahme, nachFefo, plusMonate, postenMeldungen, zaehltMit } from '../rechnen.js';
 import { BEREICHE, MERKPOSTEN_IDS, NOTFALLLISTE_ID } from '../startdaten.js';
 import { auswahl, datenGeaendert, dialog, eingabe, geheZu, textfeld } from '../ui.js';
-import { datumsName, etikett, mengenText, ortsName, sortierteOrte, speichereMitRueckgaengig } from './bausteine.js';
+import { datumsName, etikett, mengenText, ortsName, packungText, sortierteOrte, speichereMitRueckgaengig } from './bausteine.js';
+import { mengenEingabe } from './mengen-eingabe.js';
 
 const datumFuerFeld = (iso) => (iso ? formatDatum(iso) : '');
+
+/** Schritte zum Anlegen. Was da ist, ist auch gewollt: damit gilt der Eintrag in der Bestandsaufnahme als geklärt. */
+export function neuerPosten(felder, bedarf) {
+  const schritte = [{ sammlung: 'posten', neu: {
+    id: crypto.randomUUID(), bedarfId: bedarf.id, bezeichnung: bedarf.name, datum: null, datumsart: 'ohne', gutBis: null, lagerortId: null, gekauftAm: null,
+    zuletztGeprueftAm: null, notiz: '', ...felder,
+  } }];
+  if (bedarf.entscheidung !== 'gewollt') schritte.push({ sammlung: 'bedarf', id: bedarf.id, felder: { entscheidung: 'gewollt' } });
+  return schritte;
+}
 
 /**
  * Erfassen, bearbeiten oder ersetzen.
@@ -36,9 +47,7 @@ export async function erfassePosten({ vorgabe = {}, bearbeite = null, ersetze = 
     optionen: [['', '– bitte wählen –'], ...BEREICHE.map((bereich) => [bereich, wahl.filter((b) => b.bereich === bereich).map((b) => [b.id, b.name])]).filter(([, l]) => l.length)],
   });
   zu.select.disabled = fest;
-  const anzahl = eingabe({ label: 'Anzahl Packungen', value: formatZahl(start.anzahl), inputmode: 'numeric' });
-  const inhalt = eingabe({ label: 'Inhalt je Packung', value: start.inhalt ? formatZahl(start.inhalt) : '', inputmode: 'decimal' });
-  const summe = h('p', { class: 'hinweis' });
+  const mengen = mengenEingabe();
   const datum = eingabe({ label: 'Datum', value: datumFuerFeld(start.datum), placeholder: 'TT.MM.JJJJ oder MM.JJJJ', inputmode: 'numeric' });
   const datumInfo = h('small', { 'aria-live': 'polite' });
   datum.feld.append(datumInfo);
@@ -62,43 +71,33 @@ export async function erfassePosten({ vorgabe = {}, bearbeite = null, ersetze = 
     const b = gewaehlt();
     const merk = b && MERKPOSTEN_IDS.includes(b.id);
     name.feld.hidden = merk;
-    anzahl.feld.hidden = merk;
-    inhalt.feld.hidden = merk;
-    summe.hidden = merk;
     name.input.placeholder = b?.name ?? 'z. B. Spaghetti';
-    inhalt.feld.querySelector('label').textContent = `Inhalt je Packung${b ? ` (${b.einheit})` : ''}`;
     datum.feld.hidden = !b || b.art === 'material';
     datum.feld.querySelector('label').textContent = !b || b.art === 'verbrauch' ? 'Datum' : datumsName('verfall', b);
     datumsart.feld.hidden = b?.art !== 'verbrauch';
     geprueft.feld.hidden = b?.art !== 'geraet';
-    hinweis.textContent = merk ? 'Nur als „vorhanden“ merken. Bitte keine Namen, Mittel oder Beträge eintragen.'
+    hinweis.textContent = merk ? 'Bitte keine Namen, Mittel oder Beträge eintragen.'
       : b?.art === 'arznei' ? 'Bitte keine Namen von Personen eintragen.' : '';
     hinweis.hidden = !hinweis.textContent;
-    rechne();
+    zeigeDatum();
   }
 
-  const liesAnzahl = () => parseZahl(anzahl.input.value, { feld: 'Anzahl', min: 1, max: 10000, ganz: true });
-  const liesInhalt = (b) => parseZahl(inhalt.input.value, { feld: 'Inhalt je Packung', ganz: istZaehlbar(b.einheit), min: istZaehlbar(b.einheit) ? 1 : 0.001 });
-  function rechne() {
-    const b = gewaehlt();
-    summe.textContent = 'Zusammen: –';
+  function zeigeDatum() {
     datumInfo.textContent = '';
-    try { if (b) summe.textContent = `Zusammen: ${formatMenge(Math.round(liesAnzahl() * liesInhalt(b) * 1000) / 1000, b.einheit)}`; } catch { /* noch unvollständig */ }
     try { const d = parseDatum(datum.input.value); if (d) datumInfo.textContent = `Gilt bis ${formatDatum(d)}`; } catch { /* noch unvollständig */ }
   }
 
-  const standardInhalt = (b) => (b && istZaehlbar(b.einheit) ? '1' : '');
-  zu.select.addEventListener('change', () => { inhalt.input.value = standardInhalt(gewaehlt()); passeAn(); });
+  zu.select.addEventListener('change', () => { mengen.setze(gewaehlt()); passeAn(); });
   name.input.addEventListener('input', () => {
     const p = !fest && frueher.get(name.input.value.trim().toLocaleLowerCase('de'));
     if (!p) return;
     zu.select.value = p.bedarfId;
-    inhalt.input.value = formatZahl(p.inhalt);
+    mengen.setze(gewaehlt(), { ...p, anzahl: 1, inhalt: gewaehlt().einheit === 'Packung' ? 1 : p.inhalt });
     if (sortierteOrte(lagerorte).some((o) => o.id === p.lagerortId)) ort.select.value = p.lagerortId;
     passeAn();
   });
-  for (const f of [anzahl, inhalt, datum]) f.input.addEventListener('input', rechne);
-  if (!start.inhalt) inhalt.input.value = standardInhalt(gewaehlt());
+  datum.input.addEventListener('input', zeigeDatum);
+  mengen.setze(gewaehlt(), start);
   passeAn();
 
   function lies() {
@@ -112,8 +111,7 @@ export async function erfassePosten({ vorgabe = {}, bearbeite = null, ersetze = 
     return {
       bedarfId: b.id,
       bezeichnung: merk ? b.name : name.input.value.trim() || b.name,
-      anzahl: merk ? 1 : liesAnzahl(),
-      inhalt: merk ? 1 : liesInhalt(b),
+      ...mengen.lies(),
       datum: d, datumsart: art, gutBis,
       lagerortId: ort.select.value || null,
       gekauftAm: parseDatum(gekauft.input.value, { feld: 'Gekauft am', minJahr: 1950, max: heute }),
@@ -124,10 +122,8 @@ export async function erfassePosten({ vorgabe = {}, bearbeite = null, ersetze = 
 
   function schritteFuer(felder) {
     if (bearbeite) return [{ sammlung: 'posten', id: bearbeite.id, felder, stand: bearbeite.geaendertAm }];
-    const schritte = [{ sammlung: 'posten', neu: { id: crypto.randomUUID(), ...felder } }];
+    const schritte = neuerPosten(felder, gewaehlt());
     if (ersetze) schritte.push({ sammlung: 'posten', id: ersetze.id, felder: { geloeschtAm: new Date().toISOString() }, stand: ersetze.geaendertAm });
-    // Was da ist, ist auch gewollt: damit gilt der Eintrag in der Bestandsaufnahme als geklärt
-    if (gewaehlt().entscheidung !== 'gewollt') schritte.push({ sammlung: 'bedarf', id: felder.bedarfId, felder: { entscheidung: 'gewollt' } });
     return schritte;
   }
 
@@ -136,7 +132,7 @@ export async function erfassePosten({ vorgabe = {}, bearbeite = null, ersetze = 
     inhalt: [
       ersetze && h('p', { class: 'leise' }, 'Der alte Posten kommt in den Papierkorb, der neue übernimmt die Angaben. Meist fehlt nur das neue Datum.'),
       status, vorschlaege, name.feld, zu.feld, hinweis,
-      h('div', { class: 'feld-paar' }, anzahl.feld, inhalt.feld), summe,
+      mengen.element,
       datum.feld, datumsart.feld, geprueft.feld, ort.feld,
       h('details', { open: Boolean(bearbeite) }, h('summary', {}, 'Weitere Angaben'), gekauft.feld, notiz.feld),
     ],
@@ -155,8 +151,7 @@ export async function erfassePosten({ vorgabe = {}, bearbeite = null, ersetze = 
         status.textContent = `✓ Gespeichert: ${felder.bezeichnung}`;
         // Lagerort und Bedarf bleiben stehen
         for (const f of [name, datum, gekauft, geprueft, notiz]) f.input.value = '';
-        anzahl.input.value = '1';
-        inhalt.input.value = standardInhalt(gewaehlt());
+        mengen.setze(gewaehlt());
         passeAn();
         dlg.scrollTop = 0;
         name.input.focus();
@@ -219,7 +214,7 @@ async function entnehme(p, b) {
     await speichereMitRueckgaengig(`${p.bezeichnung}: entnommen, jetzt im Papierkorb.`, entnahmeSchritt(p, 1));
     return;
   }
-  const n = eingabe({ label: `Wie viele Packungen? (${p.anzahl} da, je ${formatMenge(p.inhalt, b.einheit)})`, value: 1, inputmode: 'numeric' });
+  const n = eingabe({ label: `Wie viele Packungen? (${p.anzahl} da${packungText(p, b) ? `, je ${packungText(p, b)}` : ''})`, value: 1, inputmode: 'numeric' });
   dialog({
     titel: `Entnommen: ${p.bezeichnung}`,
     inhalt: [n.feld, h('p', { class: 'leise' }, 'Angebrochene Packungen zählen nicht mehr zum Notvorrat.')],
