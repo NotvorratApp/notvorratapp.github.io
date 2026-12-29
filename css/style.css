@@ -313,15 +313,17 @@ body.schlicht { padding: 0; }
 .vorrat [aria-sort="ascending"], .vorrat [aria-sort="descending"] { color: var(--akzent); }
 .vorrat tbody tr { cursor: pointer; }
 .vorrat tbody tr:hover > * { background: var(--flaeche-2); }
-.vorrat .sp-was { padding-left: 8px; }
-.vorrat .sp-menge { width: 18%; }
+.vorrat .sp-was { padding-left: 8px; padding-right: 0; }
+.vorrat .sp-menge { width: 17%; }
 .vorrat .sp-ablauf { width: 23.5%; }
 .vorrat .sp-ort { width: 17%; }
 .vorrat .sp-prioritaet { display: none; }
 .vorrat .gruppe > *, .vorrat .einzeln > .sp-was { font-weight: 600; }
 .vorrat .gruppe button { display: flex; align-items: center; gap: 5px; }
 .klappzeichen { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; background: var(--akzent-leicht); color: var(--akzent); font-size: 1.1rem; line-height: 1; }
-.vorrat .kind > .sp-was { padding-left: 22px; }
+/* Alle Namen beginnen auf derselben Linie: 8 px Rand + 20 px Plus + 5 px Abstand; Aufgeklapptes etwas weiter rechts */
+.vorrat thead .sp-was, .vorrat .einzeln > .sp-was { padding-left: 33px; }
+.vorrat .kind > .sp-was { padding-left: 43px; }
 .vorrat .kind > * { background: var(--bg); }
 .vorrat .etikett { display: inline-block; margin: 0; padding: 2px 5px; font-size: .8125rem; white-space: nowrap; }
 .vorrat small { font-weight: 400; font-size: .8125rem; }

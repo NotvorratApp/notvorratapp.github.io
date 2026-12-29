@@ -10,7 +10,7 @@ import { erzeugeVorratsliste, packungssumme } from '../vorratsliste.js';
 import { PRIORITAET, STUFE, SYMBOL, beiKlick, etikett, mehrzahl, meldungText, mengenText, sortierteOrte } from './bausteine.js';
 import { zeigePosten } from './posten-dialoge.js';
 
-const SPALTEN = [['was', 'Was'], ['menge', 'Menge'], ['ablauf', 'Ablauf'], ['ort', 'Ort'], ['prioritaet', 'Priorität']];
+const SPALTEN = [['was', 'Was'], ['menge', 'Menge'], ['ablauf', 'Fällig'], ['ort', 'Ort'], ['prioritaet', 'Priorität']];
 const KEIN_FILTER = { bereich: '', prioritaet: '', ort: '', zustand: '' };
 
 // Bleibt erhalten, solange die App offen ist
@@ -128,9 +128,11 @@ function ablauf(m, p, bedarf) {
   const lang = p ? meldungText(m, p, bedarf) : `${STUFE[m.stufe]}${m.datum ? `: ${formatDatum(m.datum)}` : ''}`;
   if (m.stufe === 'ohne') return h('span', { title: lang }, h('span', { 'aria-hidden': 'true' }, '–'), h('span', { class: 'nur-vorlesen' }, lang));
   const datum = m.datum ? formatDatum(m.datum) : 'prüfen';
-  return h('span', { class: `etikett stufe-${m.stufe}`, title: lang },
+  const marke = h('span', { class: `etikett stufe-${m.stufe}`, title: lang },
     h('span', { 'aria-hidden': 'true' }, `${SYMBOL[m.stufe]} `, h('span', { class: 'nur-breit' }, datum), h('span', { class: 'nur-schmal' }, m.datum ? `${datum.slice(0, 6)}${datum.slice(8)}` : datum)),
     h('span', { class: 'nur-vorlesen' }, lang));
+  // Bei Geräten ist das Datum die nächste Prüfung, kein Ablauf
+  return m.was === 'pruefung' && m.datum ? [marke, h('small', { class: 'zusatz', 'aria-hidden': 'true' }, 'Prüfung')] : marke;
 }
 
 /** Zusammengefasste Zeile: die einzelnen Posten zur Auswahl */
