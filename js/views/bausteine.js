@@ -9,7 +9,7 @@ import { datenGeaendert, toast } from '../ui.js';
 
 export const PRIORITAET = { 1: 'Muss', 2: 'Empfohlen', 3: 'Optional' };
 export const STUFE = { abgelaufen: 'Abgelaufen oder überfällig', bald: 'Bald fällig', demnaechst: 'Demnächst fällig', gut: 'In Ordnung', ohne: 'Ohne Datum' };
-const SYMBOL = { abgelaufen: '✕', bald: '!', demnaechst: '◔', gut: '✓', ohne: '–' };
+export const SYMBOL = { abgelaufen: '✕', bald: '!', demnaechst: '◔', gut: '✓', ohne: '–' };
 
 const tageFormat = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 /** 6 → „6,0“ */

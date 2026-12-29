@@ -298,5 +298,44 @@ body.schlicht { padding: 0; }
 .schnell { margin: 14px 0; padding: 14px 0 4px; border-top: 1px solid var(--rand); }
 .karte-stand .schnell h3 { margin: 0 0 10px; }
 
+/* ---------- Vorratstabelle ---------- */
+
+.suchzeile { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 12px; }
+.knopf.aktiv { border-color: var(--akzent); background: var(--akzent-leicht); color: var(--akzent); }
+.filterfeld { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0 12px; align-items: end; }
+.filterfeld .feld { margin: 0 0 12px; }
+.filterfeld .knopf { grid-column: 1 / -1; }
+.vorrat { table-layout: fixed; border: 1px solid var(--rand); border-radius: var(--radius); border-collapse: separate; border-spacing: 0; background: var(--flaeche); overflow: hidden; }
+.vorrat th, .vorrat td { padding: 6px 3px; height: 48px; line-height: 1.3; text-align: left; vertical-align: middle; font-size: .875rem; overflow-wrap: anywhere; hyphens: auto; }
+.vorrat tr:last-child > * { border-bottom: 0; }
+.vorrat button { width: 100%; min-height: 40px; line-height: 1.3; padding: 0; border: 0; background: transparent; text-align: left; font-weight: inherit; cursor: pointer; overflow-wrap: anywhere; hyphens: auto; }
+.vorrat thead th { background: var(--flaeche-2); font-weight: 600; }
+.vorrat [aria-sort="ascending"], .vorrat [aria-sort="descending"] { color: var(--akzent); }
+.vorrat tbody tr { cursor: pointer; }
+.vorrat tbody tr:hover > * { background: var(--flaeche-2); }
+.vorrat .sp-was { padding-left: 8px; }
+.vorrat .sp-menge { width: 18%; }
+.vorrat .sp-ablauf { width: 23.5%; }
+.vorrat .sp-ort { width: 17%; }
+.vorrat .sp-prioritaet { display: none; }
+.vorrat .gruppe > *, .vorrat .einzeln > .sp-was { font-weight: 600; }
+.vorrat .gruppe button { display: flex; align-items: center; gap: 5px; }
+.klappzeichen { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; background: var(--akzent-leicht); color: var(--akzent); font-size: 1.1rem; line-height: 1; }
+.vorrat .kind > .sp-was { padding-left: 22px; }
+.vorrat .kind > * { background: var(--bg); }
+.vorrat .etikett { display: inline-block; margin: 0; padding: 2px 5px; font-size: .8125rem; white-space: nowrap; }
+.vorrat small { font-weight: 400; font-size: .8125rem; }
+.zusatz { display: block; }
+.vorrat + .knopf, div:has(> .vorrat) + .knopf { margin-top: 14px; }
+.nur-breit { display: none; }
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 640px) {
+  .nur-breit { display: inline; }
+  .nur-schmal { display: none; }
+  .vorrat th, .vorrat td { padding-inline: 8px; font-size: .95rem; }
+  .vorrat .sp-prioritaet { display: table-cell; width: 14%; }
+  .vorrat .sp-menge { width: 17%; } .vorrat .sp-ablauf { width: 19%; } .vorrat .sp-ort { width: 17%; }
+}
+
 /* Eintrag, zu dem die Übersicht gesprungen ist */
 .zeile.hervorgehoben { width: auto; margin: 0 -10px; padding-inline: 10px; border-radius: var(--radius-klein); background: var(--akzent-leicht); box-shadow: inset 0 0 0 2px var(--akzent); }
