@@ -1,14 +1,15 @@
 // Verbindet den Ablauf des Abgleichs mit App, Anmeldung und Anzeige.
 //
 // Wann abgeglichen wird: beim Antippen der Anzeige, kurz nach jeder Änderung, wenn das Netz
-// zurückkommt und wenn die App wieder in den Vordergrund kommt. Ein Google-Fenster öffnet sich
-// nur beim Antippen der Anzeige, nie von selbst.
+// zurückkommt und wenn die App wieder in den Vordergrund kommt. Fehlt die Google-Anmeldung, holt
+// sie das nächste Antippen irgendwo in der App nach (Schutzregeln in auto-anmeldung.js).
 
 import { ersetzeWennGleich, leseDatenstand, leseMeta, schreibeMeta } from '../db.js';
 import { geraet, geraeteName } from '../geraet.js';
-import { wennRuhig } from '../ui.js';
+import { wennRuhig, wirdEingegeben } from '../ui.js';
 import { Aufgeschoben, erzeugeAblauf } from './ablauf.js';
-import { anmelden, gleichesKonto, holeToken, vergissToken } from './anmeldung.js';
+import { anmelden, gleichesKonto, holeToken, internetDa, ladeGsi, vergissToken } from './anmeldung.js';
+import { erzeugeAutoAnmeldung } from './auto-anmeldung.js';
 import { KeineVerbindung, NichtAngemeldet, erzeugeDrive } from './drive.js';
 import { anzahlUnterschiede } from './zusammenfuehren.js';
 
@@ -114,19 +115,44 @@ async function einAbgleich() {
   });
 }
 
+let vonHand = false; // Anmeldung über die Anzeige läuft gerade
+
+async function meldeAn() {
+  const { clientId, konto } = einrichtung();
+  geprueftesKonto = null;
+  try {
+    await anmelden({ clientId, konto, kontoWaehlen });
+  } catch (err) {
+    if (!holeToken()) setzeStatus('anmelden', err.message);
+    throw err;
+  }
+}
+
+const auto = erzeugeAutoAnmeldung({
+  // Nur wenn der Abgleich auf diesem Gerät schon einmal geklappt hat und das Konto stimmt
+  darf: () => istVerbunden() && Boolean(status.letzter) && !kontoWaehlen && navigator.onLine
+    && !holeToken() && !laeuft && !vonHand && !wirdEingegeben(),
+  internetDa,
+  // Kurz warten: Ein Formular öffnet sich erst einen Moment nach dem Antippen
+  vorbereiten: () => Promise.all([ladeGsi(), new Promise((r) => { setTimeout(r, 600); })]),
+  tippenGilt: () => navigator.userActivation?.isActive !== false,
+  anmelden: meldeAn,
+});
+
 /** Antippen der Anzeige: bei Bedarf anmelden, dann abgleichen. Muss direkt aus dem Antippen kommen. */
 export async function jetztAbgleichen() {
   if (!istVerbunden()) return;
   aufgeschoben = false;
   if (!navigator.onLine) { setzeStatus('offline', 'Kein Internet. Änderungen werden später abgeglichen.'); return; }
   if (!holeToken()) {
-    const { clientId, konto } = einrichtung();
+    vonHand = true;
     try {
-      geprueftesKonto = null;
-      await anmelden({ clientId, konto, kontoWaehlen });
+      await meldeAn();
     } catch (err) {
-      setzeStatus('anmelden', err.message);
+      auto.pausiere(); // wer hier abbricht, will das Fenster nicht gleich wieder sehen
       throw err;
+    } finally {
+      vonHand = false;
     }
   }
   // Ein schon laufender Abgleich kennt die letzte Änderung vielleicht noch nicht
@@ -155,6 +181,7 @@ export function starteAutomatik() {
     zaehleOffene();
     planeAbgleich();
   });
+  document.addEventListener('click', async () => { if (await auto.beiAntippen()) await gleicheAb(); }, true);
   window.addEventListener('online', () => gleicheAb());
   window.addEventListener('offline', () => istVerbunden() && setzeStatus('offline', 'Kein Internet. Änderungen werden später abgeglichen.'));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') gleicheAb(); });

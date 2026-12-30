@@ -29,8 +29,9 @@ Zuerst ein Gerät fertig einrichten, dann das nächste.
 | ? Entscheiden | Beide Geräte haben denselben Eintrag geändert. Antippen und auswählen. |
 | ! Falsches Konto | Angemeldet ist ein anderes Konto als eingetragen. Antippen und das Familienkonto wählen. |
 
-- Die Google-Anmeldung gilt etwa eine Stunde und endet beim Schließen der App. Ein Google-Fenster öffnet sich nur, wenn
-  du die Anzeige antippst.
+- Die Google-Anmeldung gilt etwa eine Stunde und endet beim Schließen der App. Danach meldet dich das erste Antippen
+  irgendwo in der App wieder an, das Google-Fenster erscheint dabei meist nur kurz. Ohne Internet, über einem Formular und
+  30 Minuten nach einem Abbruch öffnet es sich nicht. Ein Tipp auf „☁ Anmelden“ geht immer.
 - Nach dem Einkaufen oder Umräumen kurz antippen, damit das andere Gerät die Änderungen bekommt.
 - Erscheint „Neue Version“, auf **Jetzt neu laden** tippen.
 - Gelöschtes liegt im Papierkorb der App. Ältere Stände: Einstellungen → Google Drive → **Backups ansehen**.

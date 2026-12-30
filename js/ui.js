@@ -65,6 +65,9 @@ export async function geheZu(ansicht) {
   location.hash = ansicht;
 }
 
+/** Ist ein Dialog offen oder steht der Cursor in einem Feld? */
+export const wirdEingegeben = () => offeneDialoge.length > 0 || Boolean(document.activeElement?.matches('input, textarea, select'));
+
 /** Wartet, bis kein Dialog mehr offen ist: Der Abgleich tauscht nie Daten unter einem Formular aus */
 export async function wennRuhig() {
   while (offeneDialoge.length) await new Promise((r) => { setTimeout(r, 300); });

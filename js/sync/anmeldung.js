@@ -11,7 +11,7 @@ export const vergissToken = () => { token = null; };
 
 let laedt = null;
 /** Das Google-Skript wird erst hier geladen, damit sein Fehlen den Start der App nie verzögert */
-function ladeGsi() {
+export function ladeGsi() {
   if (window.google?.accounts?.oauth2) return Promise.resolve();
   laedt ??= new Promise((resolve, reject) => {
     const skript = document.createElement('script');
@@ -29,6 +29,14 @@ function ladeGsi() {
     document.head.append(skript);
   });
   return laedt;
+}
+
+/** Antwortet Google wirklich? navigator.onLine meldet auch ein WLAN ohne Internet als verbunden. */
+export async function internetDa() {
+  try {
+    await fetch(GSI_URL, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(3000) });
+    return true;
+  } catch { return false; }
 }
 
 /** Öffnet das Google-Fenster. Nur aus einem Antippen heraus aufrufen, sonst blockiert es der Browser. */

@@ -4,7 +4,7 @@
 //
 // Bei JEDER Änderung an einer Programmdatei die Nummer erhöhen, sonst bleibt auf den
 // Geräten die alte Version stehen.
-const CACHE = 'vorrat-v16';
+const CACHE = 'vorrat-v17';
 
 const APP_DATEIEN = [
   './index.html',
@@ -26,6 +26,7 @@ const APP_DATEIEN = [
   './js/sync/abgleich.js',
   './js/sync/ablauf.js',
   './js/sync/anmeldung.js',
+  './js/sync/auto-anmeldung.js',
   './js/sync/drive.js',
   './js/sync/zusammenfuehren.js',
   './js/ui.js',
