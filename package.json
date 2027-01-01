@@ -1,6 +1,6 @@
 {
   "name": "notvorratapp",
-  "version": "0.7.2",
+  "version": "0.7.4",
   "private": true,
   "description": "Inventarliste für den Notvorrat (PWA)",
   "type": "module",

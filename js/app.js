@@ -74,7 +74,7 @@ themeKnopf.addEventListener('click', () => {
   const theme = istDunkel() ? 'hell' : 'dunkel';
   document.documentElement.setAttribute('data-theme', theme);
   try { localStorage.setItem('vorrat-theme', theme); } catch { /* privater Modus */ }
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dunkel' ? '#0f1310' : '#f4f7f4');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dunkel' ? '#121212' : '#faf8f1');
   beschrifteThemeKnopf();
 });
 beschrifteThemeKnopf();

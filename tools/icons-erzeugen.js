@@ -1,6 +1,6 @@
 // Erzeugt die App-Symbole (PNG) ohne zusätzliche Programme.
 // Aufruf: npm run icons
-// Motiv: grünes Quadrat mit weißem Vorratsglas (wie icons/icon.svg).
+// Motiv: gelbes Quadrat mit dunklem Vorratsglas (wie icons/icon.svg).
 
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
@@ -8,10 +8,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ZIEL = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'icons');
-const GRUEN = [31, 113, 69];
-const WEISS = [255, 255, 255];
+const GELB = [247, 198, 0];
+const DUNKEL = [35, 27, 0];
 
-// Weiße Teile im 100×100-Raster (x, y, Breite, Höhe, Radius) und das grüne Etikett
+// Dunkle Teile im 100×100-Raster (x, y, Breite, Höhe, Radius) und das gelbe Etikett
 const GLAS = [
   [31, 19, 38, 11, 3],
   [26, 34, 48, 47, 9],
@@ -34,8 +34,8 @@ function farbe(u, v, maskierbar) {
   const s = maskierbar ? 0.72 : 1;
   const mu = (u - 50) / s + 50;
   const mv = (v - 50) / s + 50;
-  const weiss = GLAS.some((teil) => inRundRechteck(mu, mv, ...teil)) && !inRundRechteck(mu, mv, ...ETIKETT);
-  return [...(weiss ? WEISS : GRUEN), 255];
+  const dunkel = GLAS.some((teil) => inRundRechteck(mu, mv, ...teil)) && !inRundRechteck(mu, mv, ...ETIKETT);
+  return [...(dunkel ? DUNKEL : GELB), 255];
 }
 
 function erzeugePng(groesse, maskierbar) {

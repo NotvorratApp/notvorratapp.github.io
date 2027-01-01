@@ -8,5 +8,5 @@
   }
   document.documentElement.setAttribute('data-theme', t);
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', t === 'dunkel' ? '#0f1310' : '#f4f7f4');
+  if (meta) meta.setAttribute('content', t === 'dunkel' ? '#121212' : '#faf8f1');
 })();

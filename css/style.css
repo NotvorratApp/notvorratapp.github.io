@@ -2,19 +2,20 @@
 
 :root {
   color-scheme: light;
-  --bg: #f4f7f4;
+  --bg: #faf8f1;
   --flaeche: #ffffff;
-  --flaeche-2: #eaf0eb;
-  --text: #18201a;
-  --text-2: #56635a;
-  --rand: #dde5de;
-  --akzent: #1f7145;
-  --akzent-hover: #185a37;
-  --akzent-leicht: #e2f2e8;
-  --auf-akzent: #ffffff;
+  --flaeche-2: #f2eee0;
+  --text: #211e15;
+  --text-2: #625c4b;
+  --rand: #e5e0d0;
+  --akzent: #755600; /* Schrift und Linien */
+  --akzent-knopf: #f7c600; /* gefüllte Knöpfe; als Schrift auf Weiß nicht lesbar */
+  --akzent-hover: #e5b500;
+  --akzent-leicht: #fff3c4;
+  --auf-akzent: #231b00;
   --gefahr: #b3261e;
-  --warnung-leicht: #fff4e0;
-  --warnung-rand: #d08a1d;
+  --warnung-leicht: #ffe9d2;
+  --warnung-rand: #c96a12;
   --radius: 12px;
   --radius-klein: 8px;
   --nav-hoehe: 68px;
@@ -22,19 +23,20 @@
 
 :root[data-theme="dunkel"] {
   color-scheme: dark;
-  --bg: #0f1310;
-  --flaeche: #181d19;
-  --flaeche-2: #232a25;
-  --text: #e6ebe7;
-  --text-2: #a0ada4;
-  --rand: #2d362f;
-  --akzent: #67cf93;
-  --akzent-hover: #86ddab;
-  --akzent-leicht: #1b3526;
-  --auf-akzent: #0b1a11;
+  --bg: #121212;
+  --flaeche: #1c1c1c;
+  --flaeche-2: #2a2a2a;
+  --text: #ebebeb;
+  --text-2: #adadad;
+  --rand: #383838;
+  --akzent: #f5cb3d;
+  --akzent-knopf: #f5cb3d;
+  --akzent-hover: #ffdc66;
+  --akzent-leicht: #333333;
+  --auf-akzent: #1a1a1a;
   --gefahr: #f58a81;
-  --warnung-leicht: #33280f;
-  --warnung-rand: #b98225;
+  --warnung-leicht: #262626;
+  --warnung-rand: #c9772a;
 }
 
 * { box-sizing: border-box; }
@@ -92,7 +94,7 @@ svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width:
 .nav a[aria-current="page"] { color: var(--akzent); font-weight: 700; }
 .neu-knopf {
   display: grid; place-items: center; width: 54px; height: 54px; margin: 0 4px;
-  border: 0; border-radius: 50%; background: var(--akzent); color: var(--auf-akzent); cursor: pointer;
+  border: 0; border-radius: 50%; background: var(--akzent-knopf); color: var(--auf-akzent); cursor: pointer;
 }
 .neu-knopf:hover { background: var(--akzent-hover); }
 .neu-knopf span { display: none; }
@@ -113,7 +115,7 @@ main { max-width: 860px; margin: 0 auto; padding: 16px; }
   color: var(--text); font-weight: 600; text-decoration: none; cursor: pointer;
 }
 .knopf:hover { background: var(--flaeche-2); }
-.knopf-primaer { background: var(--akzent); border-color: var(--akzent); color: var(--auf-akzent); }
+.knopf-primaer { background: var(--akzent-knopf); border-color: var(--akzent-knopf); color: var(--auf-akzent); }
 .knopf-primaer:hover { background: var(--akzent-hover); }
 .zurueck { display: inline-flex; align-items: center; min-height: 48px; color: var(--akzent); text-decoration: none; font-weight: 600; }
 
@@ -148,7 +150,7 @@ input, select, textarea {
   width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 18px;
   border: 1px solid var(--rand); border-radius: var(--radius); background: var(--flaeche); color: var(--text);
 }
-.dialog::backdrop { background: rgba(8, 12, 9, .55); }
+.dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .dialog-fehler { color: var(--gefahr); min-height: 1.4em; margin: 8px 0; }
 .dialog-fuss { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 
@@ -198,9 +200,9 @@ input, select, textarea {
 .stufe-gut { --stufe-bg: #dff1e5; --stufe-text: #185a37; }
 .stufe-ohne { --stufe-bg: var(--flaeche-2); --stufe-text: var(--text-2); }
 :root[data-theme="dunkel"] .stufe-abgelaufen { --stufe-bg: #4a1d1a; --stufe-text: #ffb4ad; }
-:root[data-theme="dunkel"] .stufe-bald { --stufe-bg: #4a2b0d; --stufe-text: #ffc489; }
-:root[data-theme="dunkel"] .stufe-demnaechst { --stufe-bg: #3d350f; --stufe-text: #f0dc7c; }
-:root[data-theme="dunkel"] .stufe-gut { --stufe-bg: #1b3526; --stufe-text: #8fe0b1; }
+:root[data-theme="dunkel"] .stufe-bald { --stufe-bg: #333333; --stufe-text: #ffc489; }
+:root[data-theme="dunkel"] .stufe-demnaechst { --stufe-bg: #333333; --stufe-text: #f0dc7c; }
+:root[data-theme="dunkel"] .stufe-gut { --stufe-bg: #333333; --stufe-text: #8fe0b1; }
 
 .kacheln { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .kachel { display: flex; flex-direction: column; padding: 12px; border-radius: var(--radius-klein); background: var(--flaeche-2); }
